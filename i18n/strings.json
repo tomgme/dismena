@@ -1,0 +1,966 @@
+{
+ " (brak potwierdzenia)": {
+  "de": " (nicht bestätigt)",
+  "en": " (not confirmed)"
+ },
+ " (kopia pliku: %@)": {
+  "de": " (Dateikopie: %@)",
+  "en": " (copy of the file: %@)"
+ },
+ " (odczyt nie potwierdza zmiany)": {
+  "de": " (Auslesen bestätigt die Änderung nicht)",
+  "en": " (reading back does not confirm the change)"
+ },
+ " (odczyt nie potwierdza)": {
+  "de": " (Auslesen bestätigt das nicht)",
+  "en": " (reading back does not confirm it)"
+ },
+ " i przełącza go na %@; gdy jest odłączony - podłącza i wraca na %@": {
+  "de": " und schaltet ihn auf %@; ist er getrennt, wird er verbunden und zurück auf %@ geschaltet",
+  "en": " and switches it to %@; if disconnected, connects it and returns to %@"
+ },
+ "%@ (%@); szczegóły: dismena ddc-debug": {
+  "de": "%@ (%@); Details: dismena ddc-debug",
+  "en": "%@ (%@); details: dismena ddc-debug"
+ },
+ "%@ (nie ma go na liście trybów %@)": {
+  "de": "%@ (nicht in der Modusliste von %@)",
+  "en": "%@ (not in the mode list of %@)"
+ },
+ "%@ (niepodłączony)": {
+  "de": "%@ (nicht verbunden)",
+  "en": "%@ (not connected)"
+ },
+ "%@ (po %@ próbach)": {
+  "de": "%@ (nach %@ Versuchen)",
+  "en": "%@ (after %@ attempts)"
+ },
+ "%@ - używam ustawień domyślnych": {
+  "de": "%@ - Standardeinstellungen werden verwendet",
+  "en": "%@ - using default settings"
+ },
+ "%@ ekrany mają ten sam vendor/model/serial %@, serial nie rozstrzyga": {
+  "de": "%@ Bildschirme haben dieselbe Kennung vendor/model/serial %@, nicht eindeutig",
+  "en": "%@ displays share the same vendor/model/serial %@, cannot tell them apart"
+ },
+ "%@ ekrany o tym samym vendor/model, a tylko jedna usługa ma pasującą tożsamość (reszta bez EDID)": {
+  "de": "%@ Bildschirme mit gleichem vendor/model, aber nur ein Dienst passt (Rest ohne EDID)",
+  "en": "%@ displays share vendor/model but only one service matches (the rest have no EDID)"
+ },
+ "%@ na drugi komputer": {
+  "de": "%@ zum zweiten Computer",
+  "en": "%@ to the second computer"
+ },
+ "%@ usług ma ten sam vendor/model i serial %@": {
+  "de": "%@ Dienste haben dieselbe Kennung vendor/model und Seriennummer %@",
+  "en": "%@ services share the same vendor/model and serial %@"
+ },
+ "%@ usług ma ten sam vendor/model, a ekran nie podaje serialu": {
+  "de": "%@ Dienste haben dieselbe Kennung vendor/model, der Bildschirm nennt keine Seriennummer",
+  "en": "%@ services share the same vendor/model and the display reports no serial"
+ },
+ "%@ usług ma ten sam vendor/model, żadna nie ma serialu %@": {
+  "de": "%@ Dienste haben dieselbe Kennung vendor/model, keiner die Seriennummer %@",
+  "en": "%@ services share the same vendor/model, none has serial %@"
+ },
+ "%@ x %@ przy (%@, %@)": {
+  "de": "%@ x %@ bei (%@, %@)",
+  "en": "%@ x %@ at (%@, %@)"
+ },
+ "%@ z powrotem na Maca": {
+  "de": "%@ zurück zum Mac",
+  "en": "%@ back to the Mac"
+ },
+ "%@ zwróciło błąd %@": {
+  "de": "%@ meldete Fehler %@",
+  "en": "%@ returned error %@"
+ },
+ "%@: brak zapamiętanych wartości, pomijam": {
+  "de": "%@: keine gespeicherten Werte, übersprungen",
+  "en": "%@: no saved values, skipped"
+ },
+ "%@: monitor jest na wejściu komputera PC, nie przełączam": {
+  "de": "%@: Monitor zeigt den zweiten Computer, es wird nicht umgeschaltet",
+  "en": "%@: the monitor shows the second computer, not switching"
+ },
+ "%@: monitor nie podał wejścia, wybierz je z listy (%@)": {
+  "de": "%@: Monitor nennt keinen Eingang, bitte aus der Liste wählen (%@)",
+  "en": "%@: the monitor did not report its input, choose it from the list (%@)"
+ },
+ "%@: nie odczytano wejścia, nie przełączam": {
+  "de": "%@: Eingang nicht lesbar, es wird nicht umgeschaltet",
+  "en": "%@: could not read the input, not switching"
+ },
+ "%@: odłącz/podłącz": {
+  "de": "%@: trennen/verbinden",
+  "en": "%@: disconnect/connect"
+ },
+ "%@: ten tryb już jest ustawiony": {
+  "de": "%@: Dieser Modus ist bereits aktiv",
+  "en": "%@: this mode is already set"
+ },
+ "%@: wejście inne niż Mac nie jest ponawiane": {
+  "de": "%@: Nur der Eingang des Mac wird wiederhergestellt",
+  "en": "%@: only the Mac input is restored"
+ },
+ "%@: wrócono do %@%@": {
+  "de": "%@: zurück zu %@%@",
+  "en": "%@: back to %@%@"
+ },
+ "%@; COFNIĘCIE NIEPEŁNE: %@. Przełącz wejście monitora przyciskiem na obudowie": {
+  "de": "%@; RÜCKGÄNGIG NUR TEILWEISE: %@. Eingang bitte mit der Taste am Monitor umschalten",
+  "en": "%@; UNDO INCOMPLETE: %@. Switch the input with the button on the monitor"
+ },
+ "(pusta)": {
+  "de": "(leer)",
+  "en": "(empty)"
+ },
+ ", a jeśli jest odłączony - podłącza": {
+  "de": ", und verbindet ihn, wenn er getrennt ist",
+  "en": ", or connects it if it is disconnected"
+ },
+ ", potem ": {
+  "de": ", dann ",
+  "en": ", then "
+ },
+ ". Skrót %@": {
+  "de": ". Kurzbefehl %@",
+  "en": ". Shortcut %@"
+ },
+ "Aktualizacja przerwana: %@": {
+  "de": "Update abgebrochen: %@",
+  "en": "Update stopped: %@"
+ },
+ "Aktualizacje": {
+  "de": "Updates",
+  "en": "Updates"
+ },
+ "Aktualizuj automatycznie": {
+  "de": "Automatisch aktualisieren",
+  "en": "Update automatically"
+ },
+ "Bez tej zgody nie działają klawisze jasności i głośności ani zapamiętywanie okien.": {
+  "de": "Ohne diese Erlaubnis funktionieren weder die Helligkeits- und Lautstärketasten noch das Merken der Fenster.",
+  "en": "Without this permission the brightness and volume keys and window restore do not work."
+ },
+ "Brak monitorów": {
+  "de": "Keine Monitore",
+  "en": "No monitors"
+ },
+ "Brak trybów do wyboru": {
+  "de": "Keine Modi verfügbar",
+  "en": "No modes available"
+ },
+ "BŁĄD: %@": {
+  "de": "FEHLER: %@",
+  "en": "ERROR: %@"
+ },
+ "Co nowego": {
+  "de": "Neuigkeiten",
+  "en": "What's New"
+ },
+ "Co nowego w dismena %@": {
+  "de": "Neu in dismena %@",
+  "en": "What's new in dismena %@"
+ },
+ "Częstotliwość": {
+  "de": "Bildwiederholrate",
+  "en": "Refresh rate"
+ },
+ "DDC: brak usługi IOAVService dla %@": {
+  "de": "DDC: kein IOAVService für %@",
+  "en": "DDC: no IOAVService for %@"
+ },
+ "Dodaj skrót": {
+  "de": "Kurzbefehl hinzufügen",
+  "en": "Add shortcut"
+ },
+ "Domyślnie wyłączone.": {
+  "de": "Standardmäßig aus.",
+  "en": "Off by default."
+ },
+ "Dopóki zaznaczone, Mac i monitory nie przechodzą w stan uśpienia. Domyślnie wyłączone.": {
+  "de": "Solange aktiviert, gehen Mac und Monitore nicht in den Ruhezustand. Standardmäßig aus.",
+  "en": "While checked, the Mac and monitors do not go to sleep. Off by default."
+ },
+ "Dostępna wersja %@": {
+  "de": "Version %@ ist verfügbar",
+  "en": "Version %@ is available"
+ },
+ "Drugi komputer": {
+  "de": "Zweiter Computer",
+  "en": "Second computer"
+ },
+ "Gdy macOS po podłączeniu (albo po wybudzeniu) ułoży ekrany inaczej niż ostatnio, dismena przywraca dawny układ. Układ jest zapamiętywany też przed uśpieniem.": {
+  "de": "Ordnet macOS die Bildschirme nach dem Anschließen oder Aufwachen anders an, stellt dismena die vorige Anordnung wieder her. Sie wird auch vor dem Ruhezustand gespeichert.",
+  "en": "If macOS arranges the displays differently after connecting or waking, dismena restores the previous arrangement. It is also saved before sleep."
+ },
+ "Górna część suwaka steruje monitorem (DDC), dolna ściemnia programowo.": {
+  "de": "Der obere Teil des Reglers steuert den Monitor (DDC), der untere dunkelt per Software ab.",
+  "en": "The upper part of the slider controls the monitor (DDC), the lower part dims in software."
+ },
+ "Głośność": {
+  "de": "Lautstärke",
+  "en": "Volume"
+ },
+ "Głośność głośników monitora (DDC).": {
+  "de": "Lautstärke der Monitorlautsprecher (DDC).",
+  "en": "Volume of the monitor speakers (DDC)."
+ },
+ "Informacje o monitorach": {
+  "de": "Monitorinformationen",
+  "en": "Monitor Information"
+ },
+ "Informacje o monitorach...": {
+  "de": "Monitorinformationen...",
+  "en": "Monitor Information..."
+ },
+ "Jasność": {
+  "de": "Helligkeit",
+  "en": "Brightness"
+ },
+ "Klawisze jasności i głośności. Na ekranie MacBooka działają jak zawsze (system). Wymaga zgody Dostępność.": {
+  "de": "Helligkeits- und Lautstärketasten. Auf dem MacBook-Bildschirm wirken sie wie gewohnt. Benötigt die Erlaubnis Bedienungshilfen.",
+  "en": "Brightness and volume keys. On the MacBook screen they work as usual. Requires the Accessibility permission."
+ },
+ "Klawisze sterują monitorem pod kursorem": {
+  "de": "Tasten steuern den Monitor unter dem Zeiger",
+  "en": "Keys control the monitor under the pointer"
+ },
+ "Krótka nazwa używana w skrótach i poleceniu dismena (małe litery, bez spacji), np. biurko.": {
+  "de": "Kurzname für Aktionen und den Befehl dismena (Kleinbuchstaben, ohne Leerzeichen), z. B. büro.",
+  "en": "Short name used in actions and the dismena command (lowercase, no spaces), e.g. desk."
+ },
+ "Mac (wejście %@)": {
+  "de": "Mac (Eingang %@)",
+  "en": "Mac (input %@)"
+ },
+ "Mac i drugi komputer nie mogą być na tym samym wejściu monitora": {
+  "de": "Mac und zweiter Computer können nicht am selben Eingang hängen",
+  "en": "The Mac and the second computer cannot use the same monitor input"
+ },
+ "Masz najnowszą wersję (%@)": {
+  "de": "Du hast die neueste Version (%@)",
+  "en": "You have the latest version (%@)"
+ },
+ "Monitory i aliasy": {
+  "de": "Monitore und Kurznamen",
+  "en": "Monitors and aliases"
+ },
+ "Monitory po uśpieniu bywają zresetowane. dismena ponawia ostatnią jasność i - tylko jeśli to wejście Maca - wejście. Wejścia drugiego komputera nigdy nie wymusza. Domyślnie wyłączone.": {
+  "de": "Manche Monitore setzen sich im Ruhezustand zurück. dismena stellt die letzte Helligkeit wieder her und den Eingang nur, wenn es der des Mac war. Der Eingang des zweiten Computers wird nie erzwungen. Standardmäßig aus.",
+  "en": "Some monitors reset during sleep. dismena restores the last brightness, and the input only if it was the Mac's. It never forces the second computer's input. Off by default."
+ },
+ "Monitory z paska menu: odłączanie, jasność, głośność, wejście i tryb ekranu. Wszystko lokalnie, bez wysyłania danych.": {
+  "de": "Monitore in der Menüleiste: trennen, Helligkeit, Lautstärke, Eingang und Bildschirmmodus. Alles lokal, ohne Datenübertragung.",
+  "en": "Monitors from the menu bar: disconnect, brightness, volume, input and display mode. Everything stays local, no data is sent."
+ },
+ "Najpierw ustaw wejście '%@' w Ustawieniach": {
+  "de": "Zuerst den Eingang '%@' in den Einstellungen festlegen",
+  "en": "First set the input '%@' in Settings"
+ },
+ "Nazwa": {
+  "de": "Name",
+  "en": "Name"
+ },
+ "Nazwa systemowa": {
+  "de": "Systemname",
+  "en": "System name"
+ },
+ "Nazwa wyświetlana zamiast systemowej, np. Biurko lewy. Puste = nazwa systemowa.": {
+  "de": "Wird statt des Systemnamens angezeigt, z. B. Schreibtisch links. Leer = Systemname.",
+  "en": "Shown instead of the system name, e.g. Desk left. Empty = system name."
+ },
+ "Nazwa własna (w menu i OSD)": {
+  "de": "Eigener Name (Menü und Einblendung)",
+  "en": "Custom name (menu and on-screen display)"
+ },
+ "Nie udało się sprawdzić aktualizacji: %@": {
+  "de": "Update-Prüfung fehlgeschlagen: %@",
+  "en": "Could not check for updates: %@"
+ },
+ "Nie udało się włączyć blokady uśpienia": {
+  "de": "Ruhezustand konnte nicht verhindert werden",
+  "en": "Could not prevent sleep"
+ },
+ "Nie usypiaj komputera i ekranu": {
+  "de": "Ruhezustand von Mac und Bildschirm verhindern",
+  "en": "Keep the Mac and displays awake"
+ },
+ "Nie zapisano okien: %@": {
+  "de": "Fenster nicht gespeichert: %@",
+  "en": "Windows were not saved: %@"
+ },
+ "Niebieski": {
+  "de": "Blau",
+  "en": "Blue"
+ },
+ "Numer seryjny": {
+  "de": "Seriennummer",
+  "en": "Serial number"
+ },
+ "O dismena": {
+  "de": "Über dismena",
+  "en": "About dismena"
+ },
+ "O programie": {
+  "de": "Über dismena",
+  "en": "About dismena"
+ },
+ "Obszar": {
+  "de": "Bereich",
+  "en": "Area"
+ },
+ "Odczytaj": {
+  "de": "Auslesen",
+  "en": "Read"
+ },
+ "Odczytuję monitory...": {
+  "de": "Monitore werden gelesen...",
+  "en": "Reading monitors..."
+ },
+ "Odłącz": {
+  "de": "Trennen",
+  "en": "Disconnect"
+ },
+ "Odłącz ten monitor od Maca. macOS przestaje go widzieć do ponownego podłączenia albo restartu.": {
+  "de": "Trennt diesen Monitor vom Mac. macOS sieht ihn erst nach dem Verbinden oder einem Neustart wieder.",
+  "en": "Disconnects this monitor from the Mac. macOS will not see it until you connect it again or restart."
+ },
+ "Odłączam %@": {
+  "de": "%@ wird getrennt",
+  "en": "Disconnecting %@"
+ },
+ "Odśwież": {
+  "de": "Aktualisieren",
+  "en": "Refresh"
+ },
+ "Okna nie wróciły na miejsce: brak zgody Dostępność dla dismena": {
+  "de": "Fenster nicht zurückgesetzt: dismena fehlt die Erlaubnis Bedienungshilfen",
+  "en": "Windows were not restored: dismena has no Accessibility permission"
+ },
+ "Okna nie zostaną zapamiętane: brak zgody Dostępność dla dismena (Ustawienia systemowe > Prywatność i ochrona > Dostępność)": {
+  "de": "Fenster werden nicht gemerkt: dismena fehlt die Erlaubnis (Systemeinstellungen > Datenschutz & Sicherheit > Bedienungshilfen)",
+  "en": "Windows will not be remembered: dismena has no permission (System Settings > Privacy & Security > Accessibility)"
+ },
+ "Zaktualizowano. Uruchom program ponownie po zakończeniu przełączania monitora.": {
+  "de": "Aktualisiert. Starte das Programm neu, sobald das Umschalten des Monitors beendet ist.",
+  "en": "Updated. Restart the app once the monitor switch has finished."
+ },
+ "Okna: pominięto %@ o powtórzonym tytule": {
+  "de": "Fenster: %@ mit doppeltem Titel übersprungen",
+  "en": "Windows: skipped %@ with a duplicate title"
+ },
+ "Okna: pominięto %@, bo nie ma pewności, że to te same okna": {
+  "de": "Fenster: %@ übersprungen, weil nicht sicher ist, dass es dieselben Fenster sind",
+  "en": "Windows: skipped %@ because it is not certain they are the same windows"
+ },
+ "Okna: pominięto %@ z zapisu starszej wersji": {
+  "de": "Fenster: %@ aus dem Speicherstand einer älteren Version übersprungen",
+  "en": "Windows: skipped %@ saved by an older version"
+ },
+ "Okna: przywrócono %@": {
+  "de": "Fenster: %@ wiederhergestellt",
+  "en": "Windows: %@ restored"
+ },
+ "Okna: przywrócono %@, nie udało się %@": {
+  "de": "Fenster: %@ wiederhergestellt, %@ fehlgeschlagen",
+  "en": "Windows: %@ restored, %@ failed"
+ },
+ "Po podłączeniu docka lub monitora zastosuj zapamiętany układ": {
+  "de": "Nach dem Anschließen von Dock oder Monitor gespeicherte Anordnung anwenden",
+  "en": "Apply the saved arrangement after connecting a dock or monitor"
+ },
+ "Po wybudzeniu nie udało się ponowić DDC: %@": {
+  "de": "Nach dem Aufwachen: DDC nicht wiederhergestellt: %@",
+  "en": "After waking, DDC could not be restored: %@"
+ },
+ "Po wybudzeniu ponów jasność i wejście Maca (DDC)": {
+  "de": "Nach dem Aufwachen Helligkeit und Mac-Eingang wiederherstellen (DDC)",
+  "en": "Restore brightness and the Mac input after waking (DDC)"
+ },
+ "Po wybudzeniu przywrócono układ monitorów (%@)": {
+  "de": "Nach dem Aufwachen Anordnung wiederhergestellt (%@)",
+  "en": "Arrangement restored after waking (%@)"
+ },
+ "Pobieram %@...": {
+  "de": "%@ wird geladen...",
+  "en": "Downloading %@..."
+ },
+ "Podłącz": {
+  "de": "Verbinden",
+  "en": "Connect"
+ },
+ "Podłącz ten monitor z powrotem do Maca w dawnym miejscu układu.": {
+  "de": "Verbindet diesen Monitor wieder mit dem Mac, an seinem alten Platz.",
+  "en": "Connects this monitor to the Mac again, in its previous position."
+ },
+ "Podłączam %@": {
+  "de": "%@ wird verbunden",
+  "en": "Connecting %@"
+ },
+ "Postaw kawę": {
+  "de": "Kaffee spendieren",
+  "en": "Buy me a coffee"
+ },
+ "Pozostałe": {
+  "de": "Weitere",
+  "en": "Other"
+ },
+ "Połączenie": {
+  "de": "Verbindung",
+  "en": "Connection"
+ },
+ "Producent (EDID)": {
+  "de": "Hersteller (EDID)",
+  "en": "Manufacturer (EDID)"
+ },
+ "Producent, model, numer seryjny (EDID), połączenie, tryb, Hz i wejście DDC każdego monitora.": {
+  "de": "Hersteller, Modell, Seriennummer (EDID), Verbindung, Modus, Hz und DDC-Eingang jedes Monitors.",
+  "en": "Manufacturer, model, serial number (EDID), connection, mode, Hz and DDC input of each monitor."
+ },
+ "Przywrócono układ monitorów (%@)": {
+  "de": "Monitoranordnung wiederhergestellt (%@)",
+  "en": "Monitor arrangement restored (%@)"
+ },
+ "Przywróć zapisane": {
+  "de": "Gespeicherte wiederherstellen",
+  "en": "Revert to saved"
+ },
+ "Redukcja niebieskiego: cieplejszy obraz wieczorem (korekta gamma). 0% = wyłączone (domyślnie).": {
+  "de": "Weniger Blau: wärmeres Bild am Abend (Gammakorrektur). 0% = aus (Standard).",
+  "en": "Less blue: a warmer picture in the evening (gamma correction). 0% = off (default)."
+ },
+ "Rozdzielczość skalowana (HiDPI) i częstotliwość odświeżania. Zmiana tylko do restartu Maca, nie zapisuje się na stałe.": {
+  "de": "Skalierte Auflösung (HiDPI) und Bildwiederholrate. Gilt nur bis zum Neustart des Mac.",
+  "en": "Scaled resolution (HiDPI) and refresh rate. Applies only until the Mac restarts."
+ },
+ "Skalowane (HiDPI)": {
+  "de": "Skaliert (HiDPI)",
+  "en": "Scaled (HiDPI)"
+ },
+ "Skróty globalne": {
+  "de": "Globale Kurzbefehle",
+  "en": "Global shortcuts"
+ },
+ "Sprawdzam podpis...": {
+  "de": "Signatur wird geprüft...",
+  "en": "Checking the signature..."
+ },
+ "Sprawdzam...": {
+  "de": "Wird geprüft...",
+  "en": "Checking..."
+ },
+ "Sprawdź teraz": {
+  "de": "Jetzt prüfen",
+  "en": "Check now"
+ },
+ "Stan": {
+  "de": "Status",
+  "en": "Status"
+ },
+ "Ta sama jasność na wszystkich monitorach": {
+  "de": "Gleiche Helligkeit auf allen Monitoren",
+  "en": "Same brightness on all monitors"
+ },
+ "Ten Mac": {
+  "de": "Dieser Mac",
+  "en": "This Mac"
+ },
+ "Tryb": {
+  "de": "Modus",
+  "en": "Mode"
+ },
+ "Tryb ekranu": {
+  "de": "Bildschirmmodus",
+  "en": "Display mode"
+ },
+ "Tryb zachowany": {
+  "de": "Modus beibehalten",
+  "en": "Mode kept"
+ },
+ "Uruchamiaj przy logowaniu": {
+  "de": "Bei der Anmeldung öffnen",
+  "en": "Open at login"
+ },
+ "Ustawienia dismena": {
+  "de": "dismena Einstellungen",
+  "en": "dismena Settings"
+ },
+ "Ustawienia...": {
+  "de": "Einstellungen...",
+  "en": "Settings..."
+ },
+ "Usuń": {
+  "de": "Entfernen",
+  "en": "Remove"
+ },
+ "Wejścia: %@": {
+  "de": "Eingänge: %@",
+  "en": "Inputs: %@"
+ },
+ "Wejście (DDC)": {
+  "de": "Eingang (DDC)",
+  "en": "Input (DDC)"
+ },
+ "Wejście DDC jest odczytywane z monitora na żywo.": {
+  "de": "Der DDC-Eingang wird live vom Monitor gelesen.",
+  "en": "The DDC input is read live from the monitor."
+ },
+ "Wejście, do którego jest podłączony drugi komputer. Po wybraniu w panelu pojawią się akcje przełączania.": {
+  "de": "Eingang, an dem der zweite Computer hängt. Nach der Auswahl erscheinen die Umschaltaktionen im Panel.",
+  "en": "The input the second computer is connected to. Once chosen, the switching actions appear in the panel."
+ },
+ "Wersja %@": {
+  "de": "Version %@",
+  "en": "Version %@"
+ },
+ "Wróć do poprzedniego trybu": {
+  "de": "Zurück zum vorigen Modus",
+  "en": "Return to the previous mode"
+ },
+ "Wymaga zgody Dostępność dla dismena.": {
+  "de": "Benötigt die Erlaubnis Bedienungshilfen für dismena.",
+  "en": "Requires the Accessibility permission for dismena."
+ },
+ "Zachowaj nowy tryb: %@ (inaczej wróci po 15 s)": {
+  "de": "Neuen Modus behalten: %@ (sonst zurück nach 15 s)",
+  "en": "Keep the new mode: %@ (otherwise reverts in 15 s)"
+ },
+ "Zachowanie": {
+  "de": "Verhalten",
+  "en": "Behavior"
+ },
+ "Zainstaluj %@": {
+  "de": "%@ installieren",
+  "en": "Install %@"
+ },
+ "Zakończ": {
+  "de": "Beenden",
+  "en": "Quit"
+ },
+ "Zapamiętuj i przywracaj okna przy odłączaniu monitora": {
+  "de": "Fenster beim Trennen eines Monitors merken und wiederherstellen",
+  "en": "Remember and restore windows when a monitor is disconnected"
+ },
+ "Zapisano ustawienia": {
+  "de": "Einstellungen gesichert",
+  "en": "Settings saved"
+ },
+ "Zapisz": {
+  "de": "Sichern",
+  "en": "Save"
+ },
+ "Zezwól na Dostępność...": {
+  "de": "Bedienungshilfen erlauben...",
+  "en": "Allow Accessibility..."
+ },
+ "Zmiana jasności jednego monitora zewnętrznego ustawia tę samą jasność na pozostałych. Ekran MacBooka zostaje osobno.": {
+  "de": "Die Helligkeit eines externen Monitors gilt auch für die anderen. Der MacBook-Bildschirm bleibt unabhängig.",
+  "en": "Changing one external monitor sets the same brightness on the others. The MacBook screen stays separate."
+ },
+ "adres źródła %@, oczekiwano 0x6E": {
+  "de": "Quelladresse %@, erwartet 0x6E",
+  "en": "source address %@, expected 0x6E"
+ },
+ "akcja input bez pola input": {
+  "de": "Aktion input ohne Feld input",
+  "en": "input action without an input field"
+ },
+ "aktywny": {
+  "de": "aktiv",
+  "en": "active"
+ },
+ "alias '%@' jest już użyty dla innego monitora": {
+  "de": "Kurzname '%@' wird bereits für einen anderen Monitor verwendet",
+  "en": "alias '%@' is already used for another monitor"
+ },
+ "alias '%@' wygląda jak UUID monitora, wybierz inną nazwę": {
+  "de": "Kurzname '%@' sieht wie eine Monitor-UUID aus, bitte einen anderen Namen wählen",
+  "en": "alias '%@' looks like a monitor UUID, choose another name"
+ },
+ "alias '%@': małe litery, bez spacji, niepusty": {
+  "de": "Kurzname '%@': Kleinbuchstaben, ohne Leerzeichen, nicht leer",
+  "en": "alias '%@': lowercase, no spaces, not empty"
+ },
+ "alias '%@': zły UUID monitora": {
+  "de": "Kurzname '%@': ungültige Monitor-UUID",
+  "en": "alias '%@': invalid monitor UUID"
+ },
+ "aliasy '%@' i '%@' wskazują ten sam monitor": {
+  "de": "Kurznamen '%@' und '%@' zeigen auf denselben Monitor",
+  "en": "aliases '%@' and '%@' point to the same monitor"
+ },
+ "brak CGSConfigureDisplayEnabled w tym macOS": {
+  "de": "CGSConfigureDisplayEnabled fehlt in diesem macOS",
+  "en": "CGSConfigureDisplayEnabled is missing in this macOS"
+ },
+ "brak ekranu": {
+  "de": "kein Bildschirm",
+  "en": "no display"
+ },
+ "brak odczytu: %@": {
+  "de": "nicht lesbar: %@",
+  "en": "could not read: %@"
+ },
+ "brak usług z Location=External": {
+  "de": "keine Dienste mit Location=External",
+  "en": "no services with Location=External"
+ },
+ "brak zapamiętanego ID dla %@ w state.json": {
+  "de": "keine gespeicherte ID für %@ in state.json",
+  "en": "no saved ID for %@ in state.json"
+ },
+ "brak zapamiętanego poprzedniego trybu": {
+  "de": "kein voriger Modus gespeichert",
+  "en": "no previous mode saved"
+ },
+ "config: %@": {
+  "de": "Konfiguration: %@",
+  "en": "configuration: %@"
+ },
+ "dismena - DISplay MENAger\n  dismena list\n  dismena off|on|toggle <alias|uuid>\n  dismena input <alias|uuid> <mac|pc|kod>   (DDC VCP 0x60)\n  dismena input-get <alias|uuid>\n  dismena preset <nazwa>\n  dismena ddc-debug   (usługi IOAVService, EDID, dopasowanie do ekranów)\n  dismena info [alias|uuid]    (EDID, połączenie, tryb, Hz, wejście DDC; tylko odczyt)\n  dismena modes <alias|uuid>   (lista trybów; * = bieżący; tylko odczyt)\n  dismena mode <alias|uuid> <id>   (ustaw tryb tylko do restartu; id z `modes`)": {
+  "de": "dismena - DISplay MENAger\n  dismena list\n  dismena off|on|toggle <alias|uuid>\n  dismena input <alias|uuid> <mac|pc|Code>   (DDC VCP 0x60)\n  dismena input-get <alias|uuid>\n  dismena preset <Name>\n  dismena ddc-debug   (IOAVService-Dienste, EDID, Zuordnung)\n  dismena info [alias|uuid]    (EDID, Verbindung, Modus, Hz, DDC-Eingang; nur Lesen)\n  dismena modes <alias|uuid>   (Liste der Modi; * = aktuell; nur Lesen)\n  dismena mode <alias|uuid> <id>   (Modus bis zum Neustart setzen; id aus `modes`)",
+  "en": "dismena - DISplay MENAger\n  dismena list\n  dismena off|on|toggle <alias|uuid>\n  dismena input <alias|uuid> <mac|pc|code>   (DDC VCP 0x60)\n  dismena input-get <alias|uuid>\n  dismena preset <name>\n  dismena ddc-debug   (IOAVService services, EDID, matching)\n  dismena info [alias|uuid]    (EDID, connection, mode, Hz, DDC input; read only)\n  dismena modes <alias|uuid>   (list of modes; * = current; read only)\n  dismena mode <alias|uuid> <id>   (set the mode until restart; id from `modes`)"
+ },
+ "Wybierz wejście albo kliknij Odczytaj, gdy monitor pokazuje tego Maca. Część monitorów nie odpowiada - wtedy wybierz z listy.": {
+  "de": "Eingang wählen oder auf Auslesen klicken, während der Monitor diesen Mac zeigt. Manche Monitore antworten nicht - dann bitte aus der Liste wählen.",
+  "en": "Choose the input or click Read while the monitor shows this Mac. Some monitors do not answer - then choose from the list."
+ },
+ "Po podłączeniu monitor był na wejściu %@": {
+  "de": "Beim Anschließen war der Monitor auf Eingang %@",
+  "en": "When connected, the monitor was on input %@"
+ },
+ "To jest ten Mac": {
+  "de": "Ja, dieser Mac",
+  "en": "Yes, this Mac"
+ },
+ "Potwierdź tylko, jeśli monitor pokazywał wtedy tego Maca. Bez potwierdzenia dismena nie przełącza monitora na Maca.": {
+  "de": "Nur bestätigen, wenn der Monitor dabei diesen Mac gezeigt hat. Ohne Bestätigung schaltet dismena den Monitor nicht auf den Mac zurück.",
+  "en": "Confirm only if the monitor was showing this Mac at that moment. Without confirmation dismena does not switch the monitor back to the Mac."
+ },
+ " - ponowię cofnięcie za %@ s": {
+  "de": " - neuer Versuch in %@ s",
+  "en": " - retrying the revert in %@ s"
+ },
+ "dismena: blokada uśpienia włączona przez użytkownika": {
+  "de": "dismena: Ruhezustand vom Benutzer verhindert",
+  "en": "dismena: sleep prevented by the user"
+ },
+ "drugi komputer": {
+  "de": "zweiter Computer",
+  "en": "second computer"
+ },
+ "drugi komputer (wejście %@)": {
+  "de": "den zweiten Computer (Eingang %@)",
+  "en": "the second computer (input %@)"
+ },
+ "długość %@, oczekiwano 0x88": {
+  "de": "Länge %@, erwartet 0x88",
+  "en": "length %@, expected 0x88"
+ },
+ "ekran %@ nie jest na liście ekranów zewnętrznych (odłączony między enumeracjami?)": {
+  "de": "Bildschirm %@ fehlt in der Liste externer Bildschirme (zwischendurch getrennt?)",
+  "en": "display %@ is not in the list of external displays (disconnected meanwhile?)"
+ },
+ "ekran uśpiony": {
+  "de": "Bildschirm im Ruhezustand",
+  "en": "display asleep"
+ },
+ "ekran wbudowany nie ma głośności DDC (steruje nią system)": {
+  "de": "Der integrierte Bildschirm hat keine DDC-Lautstärke (das System steuert sie)",
+  "en": "the built-in display has no DDC volume (the system controls it)"
+ },
+ "ekran wbudowany nie obsługuje DDC: %@": {
+  "de": "Der integrierte Bildschirm unterstützt kein DDC: %@",
+  "en": "the built-in display does not support DDC: %@"
+ },
+ "enumeracja ekranów nie powiodła się (CGError %@); liczba ekranów nieznana": {
+  "de": "Bildschirme konnten nicht ermittelt werden (CGError %@)",
+  "en": "could not enumerate displays (CGError %@)"
+ },
+ "flock nieudany": {
+  "de": "flock fehlgeschlagen",
+  "en": "flock failed"
+ },
+ "jasność wbudowanego ekranu niedostępna": {
+  "de": "Helligkeit des integrierten Bildschirms nicht verfügbar",
+  "en": "built-in display brightness is not available"
+ },
+ "kanał aktualizacji wskazuje obcy adres": {
+  "de": "Der Update-Kanal verweist auf eine fremde Adresse",
+  "en": "the update channel points to a foreign address"
+ },
+ "klawisz": {
+  "de": "Taste",
+  "en": "key"
+ },
+ "kod %@": {
+  "de": "Code %@",
+  "en": "code %@"
+ },
+ "kod VCP 0x%@ zabroniony": {
+  "de": "VCP-Code 0x%@ nicht erlaubt",
+  "en": "VCP code 0x%@ is not allowed"
+ },
+ "kod wejścia poza zakresem: %@": {
+  "de": "Eingangscode außerhalb des Bereichs: %@",
+  "en": "input code out of range: %@"
+ },
+ "kod wyniku %@ (0x01 = nieobsługiwany)": {
+  "de": "Ergebniscode %@ (0x01 = nicht unterstützt)",
+  "en": "result code %@ (0x01 = unsupported)"
+ },
+ "kopia nie przeszła weryfikacji": {
+  "de": "Die Kopie hat die Prüfung nicht bestanden",
+  "en": "the copy failed verification"
+ },
+ "monitor %@ jest już aktywny": {
+  "de": "Monitor %@ ist bereits aktiv",
+  "en": "monitor %@ is already active"
+ },
+ "monitor %@ nie jest aktywny": {
+  "de": "Monitor %@ ist nicht aktiv",
+  "en": "monitor %@ is not active"
+ },
+ "monitor %@ nie wrócił w limicie czasu": {
+  "de": "Monitor %@ kam nicht rechtzeitig zurück",
+  "en": "monitor %@ did not come back in time"
+ },
+ "nazwa własna '%@' użyta dla dwóch monitorów": {
+  "de": "Eigener Name '%@' für zwei Monitore verwendet",
+  "en": "custom name '%@' is used for two monitors"
+ },
+ "nazwa własna monitora: 1...40 znaków, bez znaków sterujących": {
+  "de": "Eigener Monitorname: 1...40 Zeichen, keine Steuerzeichen",
+  "en": "custom monitor name: 1...40 characters, no control characters"
+ },
+ "nazwa własna: zły UUID monitora '%@'": {
+  "de": "Eigener Name: ungültige Monitor-UUID '%@'",
+  "en": "custom name: invalid monitor UUID '%@'"
+ },
+ "nie dotyczy": {
+  "de": "entfällt",
+  "en": "not applicable"
+ },
+ "nie można otworzyć pliku blokady": {
+  "de": "Sperrdatei kann nicht geöffnet werden",
+  "en": "cannot open the lock file"
+ },
+ "nie udało się odczytać (dismena ddc-debug)": {
+  "de": "nicht lesbar (dismena ddc-debug)",
+  "en": "could not read (dismena ddc-debug)"
+ },
+ "nie udało się otworzyć obrazu": {
+  "de": "Das Image konnte nicht geöffnet werden",
+  "en": "could not open the disk image"
+ },
+ "nie ustawione": {
+  "de": "nicht festgelegt",
+  "en": "not set"
+ },
+ "nie znam wejścia Maca w tym monitorze, więc nie przełączam (nie byłoby powrotu). Ustaw je w Ustawieniach": {
+  "de": "Der Mac-Eingang dieses Monitors ist unbekannt, daher wird nicht umgeschaltet (kein Weg zurück). Bitte in den Einstellungen festlegen",
+  "en": "the Mac input of this monitor is unknown, so it will not switch (there would be no way back). Set it in Settings"
+ },
+ "niepoprawna odpowiedź %@: %@; bajty: %@": {
+  "de": "ungültige Antwort %@: %@; Bytes: %@",
+  "en": "invalid reply %@: %@; bytes: %@"
+ },
+ "nieznana akcja: %@": {
+  "de": "unbekannte Aktion: %@",
+  "en": "unknown action: %@"
+ },
+ "nieznane wejście: %@": {
+  "de": "unbekannter Eingang: %@",
+  "en": "unknown input: %@"
+ },
+ "nieznany": {
+  "de": "unbekannt",
+  "en": "unknown"
+ },
+ "nieznany monitor: %@": {
+  "de": "unbekannter Monitor: %@",
+  "en": "unknown monitor: %@"
+ },
+ "nieznany preset: %@": {
+  "de": "unbekannte Aktion: %@",
+  "en": "unknown preset: %@"
+ },
+ "odczyt nieudany": {
+  "de": "Lesen fehlgeschlagen",
+  "en": "reading failed"
+ },
+ "odmowa: tylko .forSession, nigdy .permanently": {
+  "de": "abgelehnt: nur .forSession, nie .permanently",
+  "en": "refused: only .forSession, never .permanently"
+ },
+ "odmowa: zostałby 0 aktywnych ekranów": {
+  "de": "abgelehnt: Es bliebe kein aktiver Bildschirm übrig",
+  "en": "refused: no active display would be left"
+ },
+ "odpowiedź dotyczy VCP %@": {
+  "de": "Antwort betrifft VCP %@",
+  "en": "the reply is for VCP %@"
+ },
+ "odłącza %@": {
+  "de": "trennt %@",
+  "en": "disconnects %@"
+ },
+ "odłącza %@ od Maca": {
+  "de": "trennt %@ vom Mac",
+  "en": "disconnects %@ from the Mac"
+ },
+ "odłącza %@, a jeśli jest odłączony - podłącza": {
+  "de": "trennt %@ und verbindet ihn, wenn er getrennt ist",
+  "en": "disconnects %@, or connects it if it is disconnected"
+ },
+ "okno zniknęło: %@": {
+  "de": "Fenster ist verschwunden: %@",
+  "en": "the window is gone: %@"
+ },
+ "opcode %@, oczekiwano 0x02": {
+  "de": "Opcode %@, erwartet 0x02",
+  "en": "opcode %@, expected 0x02"
+ },
+ "podpis albo notaryzacja nie przeszły weryfikacji": {
+  "de": "Signatur oder Notarisierung ungültig",
+  "en": "the signature or notarization could not be verified"
+ },
+ "podłącza %@ do Maca": {
+  "de": "verbindet %@ mit dem Mac",
+  "en": "connects %@ to the Mac"
+ },
+ "pominięto: wejście '%@' nie jest ustawione dla tego monitora": {
+  "de": "übersprungen: Eingang '%@' ist für diesen Monitor nicht festgelegt",
+  "en": "skipped: input '%@' is not set for this monitor"
+ },
+ "poprzedni tryb %@ nie jest już dostępny": {
+  "de": "voriger Modus %@ ist nicht mehr verfügbar",
+  "en": "the previous mode %@ is no longer available"
+ },
+ "powtórzony preset: %@": {
+  "de": "doppelte Aktion: %@",
+  "en": "duplicate preset: %@"
+ },
+ "przełącza %@ na %@": {
+  "de": "schaltet %@ auf %@",
+  "en": "switches %@ to %@"
+ },
+ "skrót %@ użyty dwa razy": {
+  "de": "Kurzbefehl %@ doppelt verwendet",
+  "en": "shortcut %@ is used twice"
+ },
+ "skrót %@: RegisterEventHotKey=%@": {
+  "de": "Kurzbefehl %@: RegisterEventHotKey=%@",
+  "en": "shortcut %@: RegisterEventHotKey=%@"
+ },
+ "skrót %@: nie ma presetu '%@'": {
+  "de": "Kurzbefehl %@: Aktion '%@' fehlt",
+  "en": "shortcut %@: there is no preset '%@'"
+ },
+ "skrót %@: zły klawisz albo brak modyfikatora": {
+  "de": "Kurzbefehl %@: ungültige Taste oder keine Sondertaste",
+  "en": "shortcut %@: invalid key or no modifier"
+ },
+ "skrót %@: zły klawisz albo modyfikator": {
+  "de": "Kurzbefehl %@: ungültige Taste oder Sondertaste",
+  "en": "shortcut %@: invalid key or modifier"
+ },
+ "suma kontrolna %@, oczekiwano %@": {
+  "de": "Prüfsumme %@, erwartet %@",
+  "en": "checksum %@, expected %@"
+ },
+ "suma kontrolna się nie zgadza": {
+  "de": "Prüfsumme stimmt nicht",
+  "en": "the checksum does not match"
+ },
+ "system nie podaje": {
+  "de": "vom System nicht angegeben",
+  "en": "not reported by the system"
+ },
+ "ten tryb już jest ustawiony": {
+  "de": "Dieser Modus ist bereits aktiv",
+  "en": "this mode is already set"
+ },
+ "trwa przełączanie monitora, spróbuję później": {
+  "de": "Monitor wird gerade umgeschaltet, neuer Versuch später",
+  "en": "a monitor is being switched, will try again later"
+ },
+ "tryb ekranu: %@": {
+  "de": "Bildschirmmodus: %@",
+  "en": "display mode: %@"
+ },
+ "układ: %@": {
+  "de": "Anordnung: %@",
+  "en": "arrangement: %@"
+ },
+ "uszkodzony %@: %@": {
+  "de": "beschädigt %@: %@",
+  "en": "damaged %@: %@"
+ },
+ "usługi bez tożsamości (EDID/atrybuty), niejednoznaczne (%@ usług, %@ ekranów)": {
+  "de": "Dienste ohne Kennung (EDID/Attribute), nicht eindeutig (%@ Dienste, %@ Bildschirme)",
+  "en": "services without identity (EDID/attributes), ambiguous (%@ services, %@ displays)"
+ },
+ "uśpiony": {
+  "de": "im Ruhezustand",
+  "en": "asleep"
+ },
+ "vendor/model pasują do usługi [%@], ale serial różni się (ekran %@, EDID %@)": {
+  "de": "vendor/model passen zu Dienst [%@], aber die Seriennummer weicht ab (Bildschirm %@, EDID %@)",
+  "en": "vendor/model match service [%@] but the serial differs (display %@, EDID %@)"
+ },
+ "wartość poza zakresem: %@": {
+  "de": "Wert außerhalb des Bereichs: %@",
+  "en": "value out of range: %@"
+ },
+ "wbudowany": {
+  "de": "integriert",
+  "en": "built-in"
+ },
+ "wejścia: zły UUID monitora '%@'": {
+  "de": "Eingänge: ungültige Monitor-UUID '%@'",
+  "en": "inputs: invalid monitor UUID '%@'"
+ },
+ "wejście %@": {
+  "de": "Eingang %@",
+  "en": "input %@"
+ },
+ "wejście '%@': kod %@ poza 0...255": {
+  "de": "Eingang '%@': Code %@ außerhalb 0...255",
+  "en": "input '%@': code %@ is outside 0...255"
+ },
+ "wejście Maca poza zakresem 0...255: odmowa przełączenia wejścia bez drogi powrotu": {
+  "de": "Mac-Eingang außerhalb 0...255: kein Umschalten ohne Weg zurück",
+  "en": "the Mac input is outside 0...255: refusing to switch with no way back"
+ },
+ "wejście monitora: kod %@ poza 0...255": {
+  "de": "Monitoreingang: Code %@ außerhalb 0...255",
+  "en": "monitor input: code %@ is outside 0...255"
+ },
+ "wersja w obrazie nie zgadza się z ogłoszoną": {
+  "de": "Die Version im Image weicht von der angekündigten ab",
+  "en": "the version in the image differs from the announced one"
+ },
+ "współrzędne poza zakresem Int32: %@,%@": {
+  "de": "Koordinaten außerhalb von Int32: %@,%@",
+  "en": "coordinates outside Int32: %@,%@"
+ },
+ "za krótka (%@ B, trzeba %@)": {
+  "de": "zu kurz (%@ B, nötig %@)",
+  "en": "too short (%@ B, need %@)"
+ },
+ "zapis nieudany": {
+  "de": "Schreiben fehlgeschlagen",
+  "en": "writing failed"
+ },
+ "zewnętrzny": {
+  "de": "extern",
+  "en": "external"
+ },
+ "żadna usługa nie ma vendor 0x%@ / model 0x%@": {
+  "de": "kein Dienst hat vendor 0x%@ / model 0x%@",
+  "en": "no service has vendor 0x%@ / model 0x%@"
+ }
+}

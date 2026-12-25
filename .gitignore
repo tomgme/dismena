@@ -1,0 +1,10 @@
+.build/
+.swiftpm/
+*.xcodeproj
+dismena.app/
+build/out/
+.DS_Store
+_releases/
+.venv-dmg/
+__pycache__/
+.claude/
