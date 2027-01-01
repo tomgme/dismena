@@ -4,7 +4,7 @@
     "Program w pobieranym obrazie ma teraz dołączone potwierdzenie notaryzacji Apple. Jego brak mógł przerywać aktualizację w programie komunikatem o podpisie albo notaryzacji"
   ],
   "de": [
-    "Dem Programm im heruntergeladenen Image liegt jetzt die Notarisierungsbestätigung von Apple bei. Ihr Fehlen konnte das Update im Programm mit einer Meldung zu Signatur oder Notarisierung abbrechen"
+    "Dem Programm im heruntergeladenen Image liegt jetzt die Notarisierungsbestätigung von Apple bei. Ohne diese Bestätigung konnte das Update im Programm mit einer Meldung zur Signatur oder Notarisierung abbrechen"
   ],
   "en": [
     "The app inside the downloaded image now carries Apple's notarization ticket. Without it, updating from within the app could stop with a message about the signature or notarization"
