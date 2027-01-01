@@ -6,6 +6,9 @@ final class MockWindows: WindowAPI {
     var list: [WindowInfo]
     var moves: [(Int, Int, Int, Int, Int)] = []
     var failMoveFor: Set<Int> = []
+    var failSizeOnceFor: Set<Int> = []
+    /// Najmniejsza szerokość, na jaką zgadza się program.
+    var minWidth: [Int: Int] = [:]
     init(_ l: [WindowInfo]) { list = l }
     var isTrusted: Bool { trusted }
     /// W mocku `handle` jest stały przez życie okna, więc służy też za numer okna (CGWindowID), jeśli test go nie poda.
@@ -16,8 +19,14 @@ final class MockWindows: WindowAPI {
     }
     func move(_ w: WindowInfo, x: Int, y: Int, width: Int, height: Int) throws {
         if failMoveFor.contains(w.handle) { throw DismenaError.ddcFailure("mock") }
+        if failSizeOnceFor.remove(w.handle) != nil {   // położenie przyjęte, rozmiar odrzucony
+            if let i = list.firstIndex(where: { $0.handle == w.handle }) { list[i].x = x; list[i].y = y }
+            throw DismenaError.ddcFailure("mock")
+        }
         moves.append((w.handle, x, y, width, height))
-        if let i = list.firstIndex(where: { $0.handle == w.handle }) { list[i].x = x; list[i].y = y }
+        if let i = list.firstIndex(where: { $0.handle == w.handle }) {
+            list[i].x = x; list[i].y = y; list[i].width = max(width, minWidth[w.handle] ?? 0); list[i].height = height
+        }
     }
 }
 

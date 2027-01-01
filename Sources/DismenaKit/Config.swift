@@ -65,23 +65,35 @@ public struct DismenaConfig: Codable, Equatable {
     public var monitorInputs: [String: MonitorInputs]
     /// Stare nazwy presetów (małe litery) zastąpionych akcjami generowanymi -> nazwa akcji. CLI i skróty nadal je rozumieją.
     public var presetAliases: [String: String]
+    /// Układ okien, klucz "UUID monitora/UUID biurka" wielkimi literami. Brak wpisu = okien na tym biurku dismena nie układa.
+    public var tiling: [String: TileSetting]
+    /// Skróty do ustawiania pojedynczego okna: włącznik i zmiany względem `SnapAction.defaultKey` (null = bez skrótu).
+    public var snapKeysOn = true
+    public var snapKeys: [String: KeyCombo?] = [:]
+    /// Przyciąganie przeciąganego okna do krawędzi i rogów ekranu.
+    public var snapDrag = true
+    /// Odstęp między układanymi oknami w punktach.
+    public var windowGap = 6
 
     public init(aliases: [String: String], inputs: [String: Int?], presets: [Preset], hotkeys: [HotkeyConfig],
                 preventSleep: Bool = false, protectLayout: Bool = true, restoreWindows: Bool = true,
                 syncBrightness: Bool = false, mediaKeys: Bool = true,
                 names: [String: String] = [:], reapplyOnWake: Bool = false,
                 monitorInputs: [String: MonitorInputs] = [:],
-                presetAliases: [String: String] = [:]) {
+                presetAliases: [String: String] = [:],
+                tiling: [String: TileSetting] = [:]) {
         self.aliases = aliases; self.inputs = inputs; self.presets = presets; self.hotkeys = hotkeys
         self.preventSleep = preventSleep; self.protectLayout = protectLayout; self.restoreWindows = restoreWindows
         self.syncBrightness = syncBrightness; self.mediaKeys = mediaKeys
         self.names = names; self.reapplyOnWake = reapplyOnWake
         self.monitorInputs = monitorInputs
         self.presetAliases = presetAliases
+        self.tiling = tiling
     }
 
     private enum CodingKeys: String, CodingKey {
-        case aliases, inputs, presets, hotkeys, preventSleep, protectLayout, restoreWindows, syncBrightness, mediaKeys, names, reapplyOnWake, monitorInputs, presetAliases
+        case aliases, inputs, presets, hotkeys, preventSleep, protectLayout, restoreWindows, syncBrightness, mediaKeys, names, reapplyOnWake, monitorInputs, presetAliases, tiling
+        case snapKeysOn, snapKeys, snapDrag, windowGap
     }
 
     /// Starsze config.json (bez nowych pól) nadal się wczytują.
@@ -100,6 +112,17 @@ public struct DismenaConfig: Codable, Equatable {
         reapplyOnWake = try c.decodeIfPresent(Bool.self, forKey: .reapplyOnWake) ?? false
         monitorInputs = try c.decodeIfPresent([String: MonitorInputs].self, forKey: .monitorInputs) ?? [:]
         presetAliases = try c.decodeIfPresent([String: String].self, forKey: .presetAliases) ?? [:]
+        tiling = try c.decodeIfPresent([String: TileSetting].self, forKey: .tiling) ?? [:]
+        snapKeysOn = try c.decodeIfPresent(Bool.self, forKey: .snapKeysOn) ?? true
+        snapKeys = try c.decodeIfPresent([String: KeyCombo?].self, forKey: .snapKeys) ?? [:]
+        snapDrag = try c.decodeIfPresent(Bool.self, forKey: .snapDrag) ?? true
+        windowGap = min(max(try c.decodeIfPresent(Int.self, forKey: .windowGap) ?? 6, 0), 40)
+    }
+
+    /// Skrót ruchu oknem; nil = bez skrótu.
+    public func snapKey(_ a: SnapAction) -> KeyCombo? {
+        if let own = snapKeys[a.rawValue] { return own }
+        return a.defaultKey
     }
 
     /// Bez monitorów: akcje i wejścia powstają z tego, co jest podłączone (AutoSetup).
@@ -113,8 +136,8 @@ public struct DismenaConfig: Codable, Equatable {
 
     /// Brak pliku = domyślna konfiguracja (plik nie jest tworzony automatycznie).
     public static func load(from url: URL = defaultURL) throws -> DismenaConfig {
-        guard let data = try? Data(contentsOf: url) else { return .default }
-        do { return try JSONDecoder().decode(DismenaConfig.self, from: data).migrated() }
+        guard FileManager.default.fileExists(atPath: url.path) else { return .default }
+        do { return try JSONDecoder().decode(DismenaConfig.self, from: Data(contentsOf: url)).migrated() }
         catch { throw DismenaError.badConfig("\(url.path): \(error)") }
     }
 
@@ -138,7 +161,12 @@ public struct DismenaConfig: Codable, Equatable {
         let d = try fields(draft), b = try fields(base)
         var out = try fields(current)
         for k in Set(d.keys).union(b.keys) {
-            if try !same(d[k], b[k]) { out[k] = d[k] }
+            guard try !same(d[k], b[k]) else { continue }
+            // Układy okien scalamy po biurkach, a skróty okien po ruchach: zmiana jednego nie kasuje wpisu drugiego.
+            if k == "tiling" || k == "snapKeys", let dt = d[k] as? [String: Any], let bt = b[k] as? [String: Any], var ot = out[k] as? [String: Any] {
+                for t in Set(dt.keys).union(bt.keys) where try !same(dt[t], bt[t]) { ot[t] = dt[t] }
+                out[k] = ot
+            } else { out[k] = d[k] }
         }
         return try JSONDecoder().decode(DismenaConfig.self, from: JSONSerialization.data(withJSONObject: out))
     }
@@ -248,6 +276,17 @@ public struct DismenaConfig: Codable, Equatable {
                 throw DismenaError.badConfig(L("skrót \(str(h.symbols)): zły klawisz albo brak modyfikatora"))
             }
             guard combos.insert(h.symbols).inserted else { throw DismenaError.badConfig(L("skrót \(str(h.symbols)) użyty dwa razy")) }
+        }
+        guard snapKeysOn else { return }
+        var used = Set(hotkeys.compactMap { h in KeyCodes.keyCode(h.key).map { KeyCombo($0, h.modifiers).id } })
+        for a in SnapAction.allCases {
+            guard let k = snapKey(a) else { continue }
+            guard !k.modifiers.isEmpty, KeyCodes.carbonModifiers(k.modifiers) != nil else {
+                throw DismenaError.badConfig(L("skrót \(str(k.symbols)): zły klawisz albo brak modyfikatora"))
+            }
+            // Skrót z listy akcji monitora ma pierwszeństwo przed domyślnym skrótem okna (tamten się wtedy nie rejestruje).
+            if snapKeys[a.rawValue] == nil, used.contains(k.id) { continue }
+            guard used.insert(k.id).inserted else { throw DismenaError.badConfig(L("skrót \(str(k.symbols)) użyty dwa razy")) }
         }
     }
 

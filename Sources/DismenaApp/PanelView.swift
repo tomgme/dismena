@@ -15,9 +15,18 @@ struct PanelView: View {
                 Button(L("Zachowaj nowy tryb: \(str(name)) (inaczej wróci po 15 s)")) { model.keepMode(uuid) }
                     .buttonStyle(.borderedProminent)
             }
-            ForEach(model.rows, id: \.uuid) { MonitorCard(model: model, row: $0) }
-            quickActions
-            switches
+            if model.axTrusted {
+                ForEach(model.rows, id: \.uuid) { MonitorCard(model: model, row: $0) }
+                SnapButtons(model: model)
+                quickActions
+                switches
+            } else {
+                PermissionView(model: model)
+                // Odłączony monitor da się podłączyć zawsze, inaczej po utracie zgody nie byłoby jak go odzyskać.
+                ForEach(model.rows.filter { !$0.active }, id: \.uuid) { row in
+                    Button(L("Podłącz \(str(row.name))")) { model.setEnabled(row, true) }
+                }
+            }
             if !model.message.isEmpty {
                 Text(model.message).font(.callout).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -26,7 +35,7 @@ struct PanelView: View {
             footer
         }
         .padding(12)
-        .frame(width: 350)
+        .frame(width: 350, alignment: .leading)   // za szeroki element nie przesuwa reszty w lewo
         .fixedSize(horizontal: false, vertical: true)
         .background(PanelTopAnchor())
         .onAppear { model.refresh() }
@@ -62,14 +71,10 @@ struct PanelView: View {
             }
             Toggle(L("Klawisze sterują monitorem pod kursorem"),
                    isOn: Binding(get: { model.config.mediaKeys }, set: { model.setMediaKeys($0) }))
-                .help(L("Klawisze jasności i głośności. Na ekranie MacBooka działają jak zawsze (system). Wymaga zgody Dostępność."))
+                .help(L("Klawisze jasności i głośności. Na ekranie MacBooka działają jak zawsze (system). Wymaga zgody w Ustawieniach systemowych: Prywatność i ochrona > \(str(axPermissionName()))."))
             Toggle(L("Nie usypiaj komputera i ekranu"),
                    isOn: Binding(get: { model.config.preventSleep }, set: { model.setPreventSleep($0) }))
                 .help(L("Dopóki zaznaczone, Mac i monitory nie przechodzą w stan uśpienia. Domyślnie wyłączone."))
-            if !model.axTrusted && (model.config.mediaKeys || model.config.restoreWindows) {
-                Button(L("Zezwól na Dostępność...")) { model.requestAccessibility() }
-                    .help(L("Bez tej zgody nie działają klawisze jasności i głośności ani zapamiętywanie okien."))
-            }
         }
         .toggleStyle(.checkbox)
     }
@@ -82,6 +87,7 @@ struct PanelView: View {
                     .help(L("Producent, model, numer seryjny (EDID), połączenie, tryb, Hz i wejście DDC każdego monitora."))
                 Spacer()
             }
+            .disabled(!model.axTrusted)
             HStack {
                 Button(L("O programie")) { open("oprogramie") }
                 Spacer()
@@ -126,6 +132,7 @@ private struct MonitorCard: View {
                     slider(L("Niebieski"), "moon", levels.blue,
                            help: L("Redukcja niebieskiego: cieplejszy obraz wieczorem (korekta gamma). 0% = wyłączone (domyślnie).")) { model.setBlue(row.uuid, $0) }
                     modeMenu
+                    if model.tileKey(row.uuid) != nil { tiling }
                 }
             }
             .padding(4)
@@ -141,6 +148,23 @@ private struct MonitorCard: View {
                 .frame(width: 42, alignment: .trailing)
         }
         .help("\(title). \(help)")
+    }
+
+    private var tiling: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 6) {
+                Text(L("Ułóż okna")).foregroundStyle(.secondary)
+                ForEach(TileLayout.allCases, id: \.self) { l in
+                    Button(l.title) { model.arrange(row, layout: l) }
+                        .fontWeight(model.tileSetting(row)?.layout == l ? .semibold : .regular)
+                }
+            }
+            .lineLimit(1).minimumScaleFactor(0.8)
+            .help(L("Układa okna widoczne na tym biurku, najwyżej 10; wielkość pól dobiera do ich liczby. Potem przeciągnij okno na inne pole, a zamienią się miejscami; z klawiszem ⌥ zostanie tam, gdzie je puścisz. Innych biurek i monitorów nie rusza."))
+            Toggle(L("Układaj to biurko automatycznie"), isOn: Binding(get: { model.tileSetting(row)?.auto ?? false }, set: { model.setAutoTile(row, $0) }))
+                .toggleStyle(.checkbox)
+                .help(L("Po otwarciu, zamknięciu albo przeniesieniu okna układa je od nowa w ostatnio wybranym układzie. Nowe okno dostaje miejsce, a pozostałe się dopasowują, do 10 okien."))
+        }
     }
 
     private var modeMenu: some View {

@@ -139,10 +139,6 @@
   "de": "Automatisch aktualisieren",
   "en": "Update automatically"
  },
- "Bez tej zgody nie działają klawisze jasności i głośności ani zapamiętywanie okien.": {
-  "de": "Ohne diese Erlaubnis funktionieren weder die Helligkeits- und Lautstärketasten noch das Merken der Fenster.",
-  "en": "Without this permission the brightness and volume keys and window restore do not work."
- },
  "Brak monitorów": {
   "de": "Keine Monitore",
   "en": "No monitors"
@@ -218,10 +214,6 @@
  "Jasność": {
   "de": "Helligkeit",
   "en": "Brightness"
- },
- "Klawisze jasności i głośności. Na ekranie MacBooka działają jak zawsze (system). Wymaga zgody Dostępność.": {
-  "de": "Helligkeits- und Lautstärketasten. Auf dem MacBook-Bildschirm wirken sie wie gewohnt. Benötigt die Erlaubnis Bedienungshilfen.",
-  "en": "Brightness and volume keys. On the MacBook screen they work as usual. Requires the Accessibility permission."
  },
  "Klawisze sterują monitorem pod kursorem": {
   "de": "Tasten steuern den Monitor unter dem Zeiger",
@@ -334,14 +326,6 @@
  "Odśwież": {
   "de": "Aktualisieren",
   "en": "Refresh"
- },
- "Okna nie wróciły na miejsce: brak zgody Dostępność dla dismena": {
-  "de": "Fenster nicht zurückgesetzt: dismena fehlt die Erlaubnis Bedienungshilfen",
-  "en": "Windows were not restored: dismena has no Accessibility permission"
- },
- "Okna nie zostaną zapamiętane: brak zgody Dostępność dla dismena (Ustawienia systemowe > Prywatność i ochrona > Dostępność)": {
-  "de": "Fenster werden nicht gemerkt: dismena fehlt die Erlaubnis (Systemeinstellungen > Datenschutz & Sicherheit > Bedienungshilfen)",
-  "en": "Windows will not be remembered: dismena has no permission (System Settings > Privacy & Security > Accessibility)"
  },
  "Zaktualizowano. Uruchom program ponownie po zakończeniu przełączania monitora.": {
   "de": "Aktualisiert. Starte das Programm neu, sobald das Umschalten des Monitors beendet ist.",
@@ -519,10 +503,6 @@
   "de": "Zurück zum vorigen Modus",
   "en": "Return to the previous mode"
  },
- "Wymaga zgody Dostępność dla dismena.": {
-  "de": "Benötigt die Erlaubnis Bedienungshilfen für dismena.",
-  "en": "Requires the Accessibility permission for dismena."
- },
  "Zachowaj nowy tryb: %@ (inaczej wróci po 15 s)": {
   "de": "Neuen Modus behalten: %@ (sonst zurück nach 15 s)",
   "en": "Keep the new mode: %@ (otherwise reverts in 15 s)"
@@ -550,10 +530,6 @@
  "Zapisz": {
   "de": "Sichern",
   "en": "Save"
- },
- "Zezwól na Dostępność...": {
-  "de": "Bedienungshilfen erlauben...",
-  "en": "Allow Accessibility..."
  },
  "Zmiana jasności jednego monitora zewnętrznego ustawia tę samą jasność na pozostałych. Ekran MacBooka zostaje osobno.": {
   "de": "Die Helligkeit eines externen Monitors gilt auch für die anderen. Der MacBook-Bildschirm bleibt unabhängig.",
@@ -962,5 +938,349 @@
  "żadna usługa nie ma vendor 0x%@ / model 0x%@": {
   "de": "kein Dienst hat vendor 0x%@ / model 0x%@",
   "en": "no service has vendor 0x%@ / model 0x%@"
+ },
+ "Równe": {
+  "de": "Gleich groß",
+  "en": "Equal"
+ },
+ "2 większe, reszta mniejsza": {
+  "de": "2 große, Rest kleiner",
+  "en": "2 large, rest smaller"
+ },
+ "Ułóż okna": {
+  "de": "Fenster",
+  "en": "Windows"
+ },
+ "Po otwarciu, zamknięciu albo przeniesieniu okna układa je od nowa w ostatnio wybranym układzie. Nowe okno dostaje miejsce, a pozostałe się dopasowują, do 10 okien.": {
+  "de": "Ordnet nach dem Öffnen, Schließen oder Verschieben eines Fensters neu an, im zuletzt gewählten Layout. Ein neues Fenster bekommt einen Platz und die übrigen passen sich an, bis zu 10 Fenster.",
+  "en": "Rearranges in the last chosen layout after a window is opened, closed or moved. A new window gets a place and the others adapt, up to 10 windows."
+ },
+ "Okna: ułożono %@": {
+  "de": "Fenster angeordnet: %@",
+  "en": "Windows arranged: %@"
+ },
+ "Okna: ułożono %@, nie udało się %@": {
+  "de": "Fenster angeordnet: %@, fehlgeschlagen: %@",
+  "en": "Windows arranged: %@, failed: %@"
+ },
+ "Układaj to biurko automatycznie": {
+  "de": "Diesen Schreibtisch automatisch anordnen",
+  "en": "Arrange this desktop automatically"
+ },
+ "Układa okna widoczne na tym biurku, najwyżej 10; wielkość pól dobiera do ich liczby. Potem przeciągnij okno na inne pole, a zamienią się miejscami; z klawiszem ⌥ zostanie tam, gdzie je puścisz. Innych biurek i monitorów nie rusza.": {
+  "de": "Ordnet die sichtbaren Fenster auf diesem Schreibtisch an, höchstens 10; die Größe der Felder richtet sich nach der Anzahl. Ziehe danach ein Fenster auf ein anderes Feld, und sie tauschen die Plätze; mit gedrückter ⌥-Taste bleibt es dort, wo du es loslässt. Andere Schreibtische und Monitore bleiben unverändert.",
+  "en": "Arranges the windows visible on this desktop, 10 at most; field size follows their number. Then drag a window onto another field and the two swap places; hold ⌥ and it stays where you release it. Other desktops and monitors are left alone."
+ },
+ "Lewa połowa": {
+  "de": "Linke Hälfte",
+  "en": "Left half"
+ },
+ "Prawa połowa": {
+  "de": "Rechte Hälfte",
+  "en": "Right half"
+ },
+ "Połowa na środku": {
+  "de": "Mittlere Hälfte",
+  "en": "Center half"
+ },
+ "Górna połowa": {
+  "de": "Obere Hälfte",
+  "en": "Top half"
+ },
+ "Dolna połowa": {
+  "de": "Untere Hälfte",
+  "en": "Bottom half"
+ },
+ "Lewy górny róg": {
+  "de": "Ecke oben links",
+  "en": "Top left corner"
+ },
+ "Prawy górny róg": {
+  "de": "Ecke oben rechts",
+  "en": "Top right corner"
+ },
+ "Lewy dolny róg": {
+  "de": "Ecke unten links",
+  "en": "Bottom left corner"
+ },
+ "Prawy dolny róg": {
+  "de": "Ecke unten rechts",
+  "en": "Bottom right corner"
+ },
+ "Maksymalizuj": {
+  "de": "Maximieren",
+  "en": "Maximize"
+ },
+ "Prawie maksymalizuj": {
+  "de": "Fast maximieren",
+  "en": "Almost maximize"
+ },
+ "Maksymalna wysokość": {
+  "de": "Maximale Höhe",
+  "en": "Maximum height"
+ },
+ "Powiększ": {
+  "de": "Vergrößern",
+  "en": "Larger"
+ },
+ "Zmniejsz": {
+  "de": "Verkleinern",
+  "en": "Smaller"
+ },
+ "Na środek": {
+  "de": "Zentrieren",
+  "en": "Center"
+ },
+ "Przywróć": {
+  "de": "Wiederherstellen",
+  "en": "Restore"
+ },
+ "Następny ekran": {
+  "de": "Nächster Bildschirm",
+  "en": "Next display"
+ },
+ "Poprzedni ekran": {
+  "de": "Vorheriger Bildschirm",
+  "en": "Previous display"
+ },
+ "Lewa 1/3": {
+  "de": "Linkes Drittel",
+  "en": "Left third"
+ },
+ "Środkowa 1/3": {
+  "de": "Mittleres Drittel",
+  "en": "Center third"
+ },
+ "Prawa 1/3": {
+  "de": "Rechtes Drittel",
+  "en": "Right third"
+ },
+ "Lewe 2/3": {
+  "de": "Linke zwei Drittel",
+  "en": "Left two thirds"
+ },
+ "Środkowe 2/3": {
+  "de": "Mittlere zwei Drittel",
+  "en": "Center two thirds"
+ },
+ "Prawe 2/3": {
+  "de": "Rechte zwei Drittel",
+  "en": "Right two thirds"
+ },
+ "Pierwsza 1/4": {
+  "de": "Erstes Viertel",
+  "en": "First fourth"
+ },
+ "Druga 1/4": {
+  "de": "Zweites Viertel",
+  "en": "Second fourth"
+ },
+ "Trzecia 1/4": {
+  "de": "Drittes Viertel",
+  "en": "Third fourth"
+ },
+ "Ostatnia 1/4": {
+  "de": "Letztes Viertel",
+  "en": "Last fourth"
+ },
+ "Lewe 3/4": {
+  "de": "Linke drei Viertel",
+  "en": "Left three fourths"
+ },
+ "Środkowe 3/4": {
+  "de": "Mittlere drei Viertel",
+  "en": "Center three fourths"
+ },
+ "Prawe 3/4": {
+  "de": "Rechte drei Viertel",
+  "en": "Right three fourths"
+ },
+ "1/6 u góry z lewej": {
+  "de": "1/6 oben links",
+  "en": "Top left sixth"
+ },
+ "1/6 u góry na środku": {
+  "de": "1/6 oben Mitte",
+  "en": "Top center sixth"
+ },
+ "1/6 u góry z prawej": {
+  "de": "1/6 oben rechts",
+  "en": "Top right sixth"
+ },
+ "1/6 na dole z lewej": {
+  "de": "1/6 unten links",
+  "en": "Bottom left sixth"
+ },
+ "1/6 na dole na środku": {
+  "de": "1/6 unten Mitte",
+  "en": "Bottom center sixth"
+ },
+ "1/6 na dole z prawej": {
+  "de": "1/6 unten rechts",
+  "en": "Bottom right sixth"
+ },
+ "Przesuń w lewo": {
+  "de": "Nach links",
+  "en": "Move left"
+ },
+ "Przesuń w prawo": {
+  "de": "Nach rechts",
+  "en": "Move right"
+ },
+ "Przesuń w górę": {
+  "de": "Nach oben",
+  "en": "Move up"
+ },
+ "Przesuń w dół": {
+  "de": "Nach unten",
+  "en": "Move down"
+ },
+ "Szersze": {
+  "de": "Breiter",
+  "en": "Wider"
+ },
+ "Węższe": {
+  "de": "Schmaler",
+  "en": "Narrower"
+ },
+ "Górna 1/3": {
+  "de": "Oberes Drittel",
+  "en": "Top third"
+ },
+ "Środkowa 1/3 w pionie": {
+  "de": "Mittleres Drittel (vertikal)",
+  "en": "Middle third (vertical)"
+ },
+ "Dolna 1/3": {
+  "de": "Unteres Drittel",
+  "en": "Bottom third"
+ },
+ "Górne 2/3": {
+  "de": "Obere zwei Drittel",
+  "en": "Top two thirds"
+ },
+ "Dolne 2/3": {
+  "de": "Untere zwei Drittel",
+  "en": "Bottom two thirds"
+ },
+ "1/8 u góry, kolumna %@": {
+  "de": "1/8 oben, Spalte %@",
+  "en": "Top eighth, column %@"
+ },
+ "1/8 na dole, kolumna %@": {
+  "de": "1/8 unten, Spalte %@",
+  "en": "Bottom eighth, column %@"
+ },
+ "Spacja": {
+  "de": "Leertaste",
+  "en": "Space"
+ },
+ "Okno z przodu": {
+  "de": "Vorderstes Fenster",
+  "en": "Front window"
+ },
+ "Ustawia jedno okno: to, w którym ostatnio pracujesz. Te same ruchy mają skróty, a wszystkie skróty zmienisz w Ustawieniach.": {
+  "de": "Ordnet ein Fenster an: das, in dem du zuletzt gearbeitet hast. Dafür gibt es auch Kurzbefehle, alle änderbar in den Einstellungen.",
+  "en": "Places one window: the one you last worked in. The same moves have shortcuts, all changeable in Settings."
+ },
+ "Naciśnij klawisze": {
+  "de": "Tasten drücken",
+  "en": "Press keys"
+ },
+ "Utwórz skrót": {
+  "de": "Kurzbefehl erstellen",
+  "en": "Record shortcut"
+ },
+ "Usuń skrót": {
+  "de": "Kurzbefehl entfernen",
+  "en": "Remove shortcut"
+ },
+ "Okna": {
+  "de": "Fenster",
+  "en": "Windows"
+ },
+ "Przyciągaj przeciągane okno do krawędzi i rogów": {
+  "de": "Gezogenes Fenster an Kanten und Ecken einrasten",
+  "en": "Snap a dragged window to edges and corners"
+ },
+ "Boki = połowa, rogi = ćwiartka, góra = cały ekran, dół = trzecie. Przed puszczeniem widać podgląd. Z klawiszem ⌥ okno zostaje tam, gdzie je puścisz. Na biurku układanym automatycznie przeciąganie zamienia okna miejscami.": {
+  "de": "Seiten = Hälfte, Ecken = Viertel, oben = ganzer Bildschirm, unten = Drittel. Vor dem Loslassen siehst du eine Vorschau. Mit ⌥ bleibt das Fenster, wo du es loslässt. Auf einem automatisch angeordneten Schreibtisch tauscht Ziehen die Fenster.",
+  "en": "Sides = half, corners = quarter, top = full screen, bottom = thirds. A preview shows before you let go. With ⌥ the window stays where you drop it. On an automatically arranged desktop, dragging swaps windows."
+ },
+ "Odstęp między oknami: %@ px": {
+  "de": "Abstand zwischen Fenstern: %@ px",
+  "en": "Gap between windows: %@ px"
+ },
+ "Skróty do ustawiania okna": {
+  "de": "Kurzbefehle zum Anordnen des Fensters",
+  "en": "Window placement shortcuts"
+ },
+ "Lista skrótów": {
+  "de": "Liste der Kurzbefehle",
+  "en": "Shortcut list"
+ },
+ "Przywróć domyślne skróty": {
+  "de": "Standard-Kurzbefehle wiederherstellen",
+  "en": "Restore default shortcuts"
+ },
+ "Okna nie zostaną zapamiętane: dismena nie ma zgody (Ustawienia systemowe > Prywatność i ochrona > %@)": {
+  "de": "Fenster werden nicht gemerkt: dismena hat keine Erlaubnis (Systemeinstellungen > Datenschutz & Sicherheit > %@)",
+  "en": "Windows will not be remembered: dismena lacks permission (System Settings > Privacy & Security > %@)"
+ },
+ "Okna nie wróciły na miejsce: dismena nie ma zgody (Prywatność i ochrona > %@)": {
+  "de": "Fenster nicht zurückgesetzt: dismena hat keine Erlaubnis (Datenschutz & Sicherheit > %@)",
+  "en": "Windows were not restored: dismena lacks permission (Privacy & Security > %@)"
+ },
+ "Okien nie ułożono: dismena nie ma zgody (Prywatność i ochrona > %@)": {
+  "de": "Fenster nicht angeordnet: dismena hat keine Erlaubnis (Datenschutz & Sicherheit > %@)",
+  "en": "Windows not arranged: dismena lacks permission (Privacy & Security > %@)"
+ },
+ "Okna nie ustawiono: dismena nie ma zgody (Prywatność i ochrona > %@)": {
+  "de": "Fenster nicht gesetzt: dismena hat keine Erlaubnis (Datenschutz & Sicherheit > %@)",
+  "en": "Window not placed: dismena lacks permission (Privacy & Security > %@)"
+ },
+ "Wymaga zgody w Ustawieniach systemowych: Prywatność i ochrona > %@.": {
+  "de": "Benötigt eine Erlaubnis in den Systemeinstellungen: Datenschutz & Sicherheit > %@.",
+  "en": "Needs permission in System Settings: Privacy & Security > %@."
+ },
+ "Daj zgodę na okna i klawisze...": {
+  "de": "Fenster und Tasten erlauben...",
+  "en": "Allow windows and keys..."
+ },
+ "Klawisze jasności i głośności. Na ekranie MacBooka działają jak zawsze (system). Wymaga zgody w Ustawieniach systemowych: Prywatność i ochrona > %@.": {
+  "de": "Helligkeits- und Lautstärketasten. Auf dem MacBook-Bildschirm wirken sie wie immer (System). Benötigt eine Erlaubnis in den Systemeinstellungen: Datenschutz & Sicherheit > %@.",
+  "en": "Brightness and volume keys. On the MacBook screen they work as usual (system). Needs permission in System Settings: Privacy & Security > %@."
+ },
+ "Obejście ochrony systemowej i aplikacji": {
+  "de": "Umgehen von Schutzfunktionen für System und Apps",
+  "en": "System & App Protection Override"
+ },
+ "Dostępność": {
+  "de": "Bedienungshilfen",
+  "en": "Accessibility"
+ },
+ "Najpierw daj dismenie zgodę": {
+  "de": "Gib dismena zuerst die Erlaubnis",
+  "en": "First, give dismena permission"
+ },
+ "Bez niej macOS nie pozwala układać okien ani obsługiwać klawiszy jasności i głośności.": {
+  "de": "Ohne sie erlaubt macOS weder das Anordnen von Fenstern noch die Helligkeits- und Lautstärketasten.",
+  "en": "Without it macOS does not allow arranging windows or handling the brightness and volume keys."
+ },
+ "1. Kliknij przycisk poniżej. Otworzy się ekran %@.": {
+  "de": "1. Klicke unten auf den Knopf. Es öffnet sich „%@“.",
+  "en": "1. Click the button below. The %@ screen opens."
+ },
+ "2. Włącz przełącznik przy dismena. Jeśli już jest włączony, wyłącz go i włącz ponownie.": {
+  "de": "2. Schalte dismena ein. Ist der Schalter schon an, schalte ihn aus und wieder ein.",
+  "en": "2. Turn on the switch next to dismena. If it is already on, turn it off and on again."
+ },
+ "3. Wróć tutaj. Dismena sama zauważy zgodę i zacznie działać.": {
+  "de": "3. Komm hierher zurück. dismena erkennt die Erlaubnis selbst und startet.",
+  "en": "3. Come back here. dismena notices the permission by itself and starts working."
+ },
+ "Podłącz %@": {
+  "de": "%@ verbinden",
+  "en": "Connect %@"
  }
 }

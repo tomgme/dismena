@@ -8,6 +8,12 @@ public func L(_ text: String.LocalizationValue) -> String { String(localized: te
 /// Wartość wstawiana do tłumaczonego tekstu jako zwykły napis (klucz ma wtedy zawsze `%@`, a liczby nie dostają separatorów).
 public func str(_ value: Any) -> String { "\(value)" }
 
+/// Nazwa ekranu w Ustawieniach systemowych, na którym daje się zgodę AX. Od macOS 27 to nie "Dostępność": tam są tylko
+/// czytniki ekranu i podobne programy.
+public func axPermissionName() -> String {
+    ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 27 ? L("Obejście ochrony systemowej i aplikacji") : L("Dostępność")
+}
+
 /// Język, w którym działa program: pl, de albo en.
 public func appLanguage() -> String {
     let l = String((Bundle.main.preferredLocalizations.first ?? "en").prefix(2))

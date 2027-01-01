@@ -33,6 +33,7 @@ final class AppModel: ObservableObject {
     private var layoutGuard: LayoutGuard
     private var hotKeyRefs: [EventHotKeyRef?] = []
     private var hotKeyPresets: [UInt32: String] = [:]
+    private var recordingKeys = false
     private var timer: Timer?
     private var lastReconfig = Date.distantPast
     private var lastKey: [String] = []
@@ -40,6 +41,22 @@ final class AppModel: ObservableObject {
     /// Własne operacje dismena (off/on/preset) same układają ekrany: ochrona ich nie cofa starszym zapisem.
     private var busyOps = 0
     private var lastOwnOp = Date.distantPast
+
+    // Układanie okien ("UUID monitora/UUID biurka" -> stan układu)
+    @Published private(set) var spaces: [String: String] = [:]
+    private let tileQueue = DispatchQueue(label: "at.gmerek.dismena.tile")
+    private var tilers: [String: WindowTiler] = [:]
+    private var tileTimer: Timer?
+    private var tileBusy = false
+    private var dragStart: (point: CGPoint, windows: [(id: UInt32, frame: CGRect, pid: pid_t)])?
+    // Ruchy pojedynczym oknem; `snapper` i `snapAPI` tylko na `tileQueue`
+    private let snapAPI = AXWindowAPI()
+    private lazy var snapper = WindowSnapper(api: snapAPI)
+    private lazy var preview = SnapPreview()
+    private var snapperWatch: NSKeyValueObservation?
+    /// Skróty okien oddane programowi Rectangle.
+    private var keysYielded = false
+    private var zone: (action: SnapAction, screen: String)?
 
     // B3
     private let displayAPI = CGDisplayAPI()
@@ -96,7 +113,9 @@ final class AppModel: ObservableObject {
         applySleep()
         refresh()
         registerReconfigurationCallback()
-        DispatchQueue.main.async { MainActor.assumeIsolated { WhatsNew.showAfterUpdate(usedBefore: usedBefore) } }
+        DispatchQueue.main.async { MainActor.assumeIsolated {
+            PermissionGate.require(self) { WhatsNew.showAfterUpdate(usedBefore: usedBefore) }
+        } }
         modeGuard.onAutoRevert = { [weak self] _, name, result in
             MainActor.assumeIsolated { self?.autoReverted(name: name, result: result) }
         }
@@ -120,10 +139,12 @@ final class AppModel: ObservableObject {
         timer = Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.tick() }
         }
+        startTiling()
     }
 
     func refresh() {
         rows = manager.list()
+        refreshSpaces()
         axTrusted = AXIsProcessTrusted()
         if pendingBrightness.isEmpty && pendingVolume.isEmpty && pendingBlue.isEmpty { levels = control.snapshot() }
         applyKeyTap()
@@ -433,7 +454,9 @@ final class AppModel: ObservableObject {
     }
 
     func requestAccessibility() {
-        AXWindowAPI.requestTrust()
+        AXWindowAPI.requestTrust()   // dopisuje dismena do listy
+        // Od razu właściwy ekran, bo od macOS 27 "Dostępność" to inna lista, na której dismena nie ma.
+        if let u = URL(string: "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_Accessibility") { NSWorkspace.shared.open(u) }
         axTrusted = AXIsProcessTrusted()
     }
 
@@ -449,12 +472,228 @@ final class AppModel: ObservableObject {
         apply(c)
     }
 
+    // MARK: układanie okien na monitorze
+
+    /// Klucz układu dla biurka widocznego teraz na monitorze; nil = pełny ekran albo nieznane biurko.
+    func tileKey(_ uuid: String) -> String? {
+        let u = uuid.uppercased()
+        return (spaces[u] ?? spaces["MAIN"]).map { "\(u)/\($0)" }
+    }
+
+    func tileSetting(_ row: DisplayRow) -> TileSetting? { tileKey(row.uuid).flatMap { config.tiling[$0] } }
+
+    /// Zapamiętuje układ biurka i od razu układa na nim okna.
+    func arrange(_ row: DisplayRow, layout: TileLayout) {
+        refreshSpaces()
+        guard let key = tileKey(row.uuid) else { return }
+        var c = config
+        c.tiling[key, default: TileSetting()].layout = layout
+        guard c == config || apply(c, quiet: true) == nil else { return }
+        tile(row.uuid) { [weak self] t, on, frame, area in
+            let r = t.arrange(visible: on, display: frame, area: area, layout: layout)
+            DispatchQueue.main.async { MainActor.assumeIsolated {
+                guard let self else { return }
+                guard let r else { self.message = L("Okien nie ułożono: dismena nie ma zgody (Prywatność i ochrona > \(str(axPermissionName())))"); return }
+                self.message = r.failed > 0 ? L("Okna: ułożono \(str(r.moved)), nie udało się \(str(r.failed))") : L("Okna: ułożono \(str(r.moved))")
+            } }
+        }
+    }
+
+    func setAutoTile(_ row: DisplayRow, _ on: Bool) {
+        refreshSpaces()
+        guard let key = tileKey(row.uuid) else { return }
+        var c = config
+        c.tiling[key, default: TileSetting()].auto = on
+        guard apply(c, quiet: true) == nil, on, let s = config.tiling[key] else { return }
+        arrange(row, layout: s.layout)   // od razu, a nie dopiero przy następnej zmianie okien
+    }
+
+    private func refreshSpaces() {
+        let s = TileScreen.currentSpaces()
+        if s != spaces { spaces = s }
+    }
+
+    private func startTiling() {
+        applyTiling()
+        // Rectangle włączony albo zamknięty: oddajemy mu skróty okien albo bierzemy je z powrotem.
+        // Lista programów, a nie powiadomienia o starcie i końcu: te pomijają programy z samego paska menu, jak Rectangle.
+        snapperWatch = NSWorkspace.shared.observe(\.runningApplications) { [weak self] _, _ in
+            DispatchQueue.main.async { MainActor.assumeIsolated {
+                guard let self, self.otherSnapperRuns != self.keysYielded else { return }
+                self.registerHotKeys()
+            } }
+        }
+        NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.activeSpaceDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.refreshSpaces() }
+        }
+        // Przeciąganie okien z układu: tylko nasłuch myszy, bez przechwytywania.
+        NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .leftMouseUp, .leftMouseDragged]) { [weak self] e in
+            let type = e.type
+            MainActor.assumeIsolated { type == .leftMouseDragged ? self?.dragged() : self?.mouse(down: type == .leftMouseDown) }
+        }
+    }
+
+    private func applyTiling() {
+        tileTimer?.invalidate(); tileTimer = nil
+        guard config.tiling.values.contains(where: \.auto) else { return }
+        tileTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.autoTile() }
+        }
+    }
+
+    private func autoTile() {
+        guard !tileBusy, busyOps == 0 else { return }
+        refreshSpaces()
+        let mouse = NSEvent.pressedMouseButtons != 0
+        for d in displayAPI.activeDisplays() {
+            guard let s = tileKey(d.uuid).flatMap({ config.tiling[$0] }), s.auto else { continue }
+            tile(d.uuid) { t, on, frame, area in t.tick(visible: on, display: frame, area: area, layout: s.layout, mouseDown: mouse) }
+        }
+        tileBusy = true
+        tileQueue.async { [weak self] in DispatchQueue.main.async { MainActor.assumeIsolated { self?.tileBusy = false } } }
+    }
+
+    /// Odłączonego monitora nie ma na liście aktywnych, więc wtedy nic się nie dzieje.
+    private func tile(_ uuid: String, _ work: @escaping (WindowTiler, [UInt32], CGRect, CGRect) -> Void) {
+        guard let key = tileKey(uuid), let d = displayAPI.activeDisplays().first(where: { $0.uuid.uppercased() == uuid.uppercased() }),
+              let area = TileScreen.area(displayID: d.id) else { return }
+        let frame = CGRect(x: d.x, y: d.y, width: d.width, height: d.height)
+        let t = tilers[key] ?? WindowTiler(api: AXWindowAPI())
+        tilers[key] = t
+        let id = d.id, space = spaces, gap = CGFloat(config.windowGap)
+        tileQueue.async {
+            t.gap = gap
+            // Zanim przyszła kolej, monitor mógł zniknąć albo zmienić tryb, a biurko się przełączyć.
+            guard CGDisplayIsActive(id) != 0, CGDisplayBounds(id) == frame, TileScreen.currentSpaces() == space else { return }
+            work(t, TileScreen.windows().filter { frame.contains(CGPoint(x: $0.frame.midX, y: $0.frame.midY)) }.map(\.id), frame, area)
+        }
+    }
+
+    /// Puszczenie okna przeciągniętego po ułożeniu: zamiana miejsc z oknem na polu pod kursorem.
+    private func mouse(down: Bool) {
+        let target = zone
+        zone = nil
+        if target != nil { preview.hide() }
+        guard !tilers.isEmpty || config.snapDrag, let p = CGEvent(source: nil)?.location else { dragStart = nil; return }
+        if down { dragStart = (p, TileScreen.windows()); return }
+        guard let start = dragStart, busyOps == 0 else { return }
+        dragStart = nil
+        // Z ⌥ okno zostaje tam, gdzie je puszczono: jedyny sposób, żeby wyjąć je z układu bez zamykania programu.
+        guard !NSEvent.modifierFlags.contains(.option) else { return }
+        // Chwyt przy krawędzi to zmiana rozmiaru, a nie przenoszenie; krótki ruch to kliknięcie.
+        guard hypot(p.x - start.point.x, p.y - start.point.y) > 30,
+              let w = start.windows.first(where: { $0.frame.contains(start.point) }), w.frame.insetBy(dx: 6, dy: 6).contains(start.point)
+        else { return }
+        let screens = snapScreens()
+        // Chwila dla programu (i Rectangle) na własne ustawienie okna po puszczeniu.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in MainActor.assumeIsolated {
+            guard let self, let now = TileScreen.windows().first(where: { $0.id == w.id }),
+                  now.frame.origin != w.frame.origin else { return }
+            if let target, self.canSnapByDrag(target.screen) {
+                self.snap(target.action, pid: w.pid, id: w.id, on: target.screen, original: w.frame, screens: screens)
+                return
+            }
+            self.refreshSpaces()
+            defer {
+                if self.config.snapDrag, now.frame.size == w.frame.size, !self.otherSnapperRuns {
+                    let s = self.snapper, api = self.snapAPI
+                    self.tileQueue.async {
+                        // Okno z układu wróciło na pole siatki, więc nie stoi już tam, gdzie je puszczono: zostaje.
+                        guard api.isTrusted, let cur = api.window(pid: w.pid, id: w.id), cur.frame.origin == now.frame.origin else { return }
+                        s.release(cur, from: w.frame, at: p, screens: screens)
+                    }
+                }
+            }
+            guard let d = self.displayAPI.activeDisplays().first(where: { CGRect(x: $0.x, y: $0.y, width: $0.width, height: $0.height).contains(p) }),
+                  let key = self.tileKey(d.uuid), self.tilers[key] != nil, let s = self.config.tiling[key] else { return }
+            // Środek przeciągniętego okna może leżeć poza monitorem, więc jego widoczność sprawdzamy osobno.
+            self.tile(d.uuid) { t, on, frame, area in t.drop(w.id, at: p, visible: on + TileScreen.windows().map(\.id).filter { $0 == w.id }, display: frame, area: area, layout: s.layout) }
+        } }
+    }
+
+    // MARK: ruchy pojedynczym oknem
+
+    /// Rectangle robi to samo na tych samych skrótach: gdy działa, dismena nie rusza okna drugi raz.
+    private static let otherSnappers = ["com.knollsoft.Rectangle", "com.knollsoft.Hookshot"]
+    private var otherSnapperRuns: Bool {
+        Self.otherSnappers.contains { !NSRunningApplication.runningApplications(withBundleIdentifier: $0).isEmpty }
+    }
+
+    /// Na biurku z automatem przeciąganie zamienia okna, więc tam nie przyciągamy.
+    private func canSnapByDrag(_ uuid: String) -> Bool {
+        refreshSpaces()
+        return config.snapDrag && !otherSnapperRuns && AXIsProcessTrusted() && tileKey(uuid).flatMap({ config.tiling[$0] })?.auto != true
+    }
+
+    private func snapScreens() -> [SnapScreen] {
+        displayAPI.activeDisplays().compactMap { d in
+            TileScreen.area(displayID: d.id).map {
+                SnapScreen(uuid: d.uuid, frame: CGRect(x: d.x, y: d.y, width: d.width, height: d.height), area: $0)
+            }
+        }.sorted { ($0.frame.minX, $0.frame.minY) < ($1.frame.minX, $1.frame.minY) }
+    }
+
+    /// Ruch oknem, w którym użytkownik pracuje. Przycisk w panelu nie zmienia celu: panel to nie jest to okno.
+    func snap(_ action: SnapAction) {
+        let own = ProcessInfo.processInfo.processIdentifier
+        let front = NSWorkspace.shared.frontmostApplication?.processIdentifier
+        guard let pid = front != own ? front : TileScreen.windows().first(where: { $0.pid != own })?.pid else { return }
+        snap(action, pid: pid)
+    }
+
+    private func snap(_ action: SnapAction, pid: pid_t, id: UInt32? = nil, on: String? = nil, original: CGRect? = nil, screens: [SnapScreen]? = nil) {
+        axTrusted = AXIsProcessTrusted()
+        guard axTrusted else { message = L("Okna nie ustawiono: dismena nie ma zgody (Prywatność i ochrona > \(str(axPermissionName())))"); NSSound.beep(); return }
+        // Okno wybieramy teraz, a nie gdy przyjdzie kolej: do tego czasu fokus może być już gdzie indziej.
+        guard let id = id ?? AXWindowAPI.focusedID(pid: pid) else { return }
+        let s = snapper, api = snapAPI, screens = screens ?? snapScreens(), gap = CGFloat(config.windowGap)
+        let at = on.map { u in screens.firstIndex { $0.uuid == u } }
+        if case .some(.none) = at { return }   // monitor zniknął w trakcie przeciągania
+        tileQueue.async {
+            guard let w = api.window(pid: pid, id: id) else { return }
+            var result: String?
+            do { try s.perform(action, w, screens: screens, on: at ?? nil, original: original, gap: gap) { api.window(pid: pid, id: id) } }
+            catch { result = "\(error)" }
+            guard let result else { return }
+            DispatchQueue.main.async { MainActor.assumeIsolated { [weak self] in self?.message = result } }
+        }
+    }
+
+    /// Okno ciągnięte przy krawędzi ekranu: podgląd miejsca, w którym stanie.
+    private func dragged() {
+        guard config.snapDrag, busyOps == 0, let start = dragStart, let p = CGEvent(source: nil)?.location else { return }
+        let screens = snapScreens()
+        var new: (action: SnapAction, screen: String)?
+        if let i = screens.firstIndex(where: { $0.frame.contains(p) }), !NSEvent.modifierFlags.contains(.option),
+           let a = SnapZone.action(at: p, in: screens[i].frame, previous: zone?.screen == screens[i].uuid ? zone?.action : nil) { new = (a, screens[i].uuid) }
+        if new?.action == zone?.action, new?.screen == zone?.screen { return }
+        if let n = new, !canSnapByDrag(n.screen) { new = nil }
+        if new != nil, zone == nil {
+            // Dopiero przy krawędzi sprawdzamy, czy to przenoszenie okna, a nie zaznaczanie tekstu albo zmiana rozmiaru.
+            guard let w = start.windows.first(where: { $0.frame.contains(start.point) }),
+                  let now = TileScreen.windows().first(where: { $0.id == w.id }),
+                  now.frame.origin != w.frame.origin, now.frame.size == w.frame.size else { return }
+        }
+        zone = new
+        if let n = new, let s = screens.first(where: { $0.uuid == n.screen }), let f = n.action.frame(in: s.area, gap: CGFloat(config.windowGap)) { preview.show(f) } else { preview.hide() }
+    }
+
     // MARK: zapis ustawień
 
     /// Waliduje, zapisuje config.json i stosuje zmiany od razu (skróty, blokada uśpienia, okna).
     @discardableResult
     func apply(_ new: DismenaConfig, quiet: Bool = false) -> String? {
+        var new = new
         do {
+            // Plik zmieniony ręcznie albo przez CLI w trakcie pracy programu: bierzemy z niego pola, których nie zmieniamy.
+            let url = DismenaConfig.defaultURL
+            if FileManager.default.fileExists(atPath: url.path) {
+                if let disk = try? DismenaConfig.load() {
+                    new = try DismenaConfig.merge(draft: new, base: config, current: disk)
+                } else {   // uszkodzony (np. w połowie ręcznej edycji): kopia, a bez kopii nie zapisujemy
+                    try FileManager.default.copyItem(at: url, to: url.appendingPathExtension("broken-\(Int(Date().timeIntervalSince1970 * 1000))"))
+                }
+            }
             try new.validate()
             try new.save()
         } catch { message = "\(error)"; return "\(error)" }
@@ -469,6 +708,7 @@ final class AppModel: ObservableObject {
         control.names = new.names
         registerHotKeys()
         applySleep()
+        applyTiling()
         refresh()
         if quiet { return nil }
         if !(new.preventSleep && !sleepBlocked) { message = L("Zapisano ustawienia") }
@@ -532,6 +772,7 @@ final class AppModel: ObservableObject {
     private func registerHotKeys() {
         for r in hotKeyRefs { if let r { UnregisterEventHotKey(r) } }
         hotKeyRefs = []; hotKeyPresets = [:]
+        guard !recordingKeys else { return }
         for (i, h) in config.hotkeys.enumerated() {
             guard let code = KeyCodes.keyCode(h.key), let mods = KeyCodes.carbonModifiers(h.modifiers) else {
                 message = L("skrót \(str(h.preset)): zły klawisz albo modyfikator"); continue
@@ -543,10 +784,32 @@ final class AppModel: ObservableObject {
             if st == noErr { hotKeyRefs.append(ref); hotKeyPresets[id] = h.preset }
             else { message = L("skrót \(str(h.symbols)): RegisterEventHotKey=\(str(st))") }
         }
+        keysYielded = otherSnapperRuns
+        guard config.snapKeysOn, !keysYielded else { return }
+        let taken = config.hotkeys.compactMap { h in KeyCodes.keyCode(h.key).map { ($0, KeyCodes.carbonModifiers(h.modifiers)) } }
+        for (i, a) in SnapAction.allCases.enumerated() {
+            guard let k = config.snapKey(a), let mods = KeyCodes.carbonModifiers(k.modifiers), !taken.contains(where: { $0 == (k.code, mods) }) else { continue }
+            var ref: EventHotKeyRef?
+            let st = RegisterEventHotKey(k.code, mods, EventHotKeyID(signature: OSType(0x44534D4E), id: Self.snapKeyBase + UInt32(i)),
+                                         GetApplicationEventTarget(), 0, &ref)
+            if st == noErr { hotKeyRefs.append(ref) } else { message = L("skrót \(str(k.symbols)): RegisterEventHotKey=\(str(st))") }
+        }
+    }
+
+    private static let snapKeyBase: UInt32 = 1000
+
+    /// Na czas nagrywania skrótu globalne skróty milkną, inaczej naciśnięty klawisz ruszyłby oknem. false = już trwa.
+    func recordKeys(_ on: Bool) -> Bool {
+        guard recordingKeys != on else { return false }
+        recordingKeys = on
+        registerHotKeys()
+        return true
     }
 
     func fire(hotKeyID: UInt32) {
+        // Skróty monitorów działają też bez zgody AX: to droga powrotu, gdy monitor jest odłączony albo na drugim komputerze.
         if let p = hotKeyPresets[hotKeyID] { run(preset: p) }
+        else if hotKeyID >= Self.snapKeyBase { snap(SnapAction.allCases[Int(hotKeyID - Self.snapKeyBase)]) }
     }
 }
 
@@ -680,6 +943,7 @@ struct SettingsView: View {
                     }
                 }
             }
+            SnapSettings(model: model, draft: $draft)
             Section(L("Zachowanie")) {
                 Toggle(L("Uruchamiaj przy logowaniu"), isOn: Binding(get: { model.launchAtLogin }, set: { model.setLaunchAtLogin($0) }))
                 Toggle(L("Po podłączeniu docka lub monitora zastosuj zapamiętany układ"), isOn: $draft.protectLayout)
@@ -687,9 +951,9 @@ struct SettingsView: View {
                 Toggle(L("Po wybudzeniu ponów jasność i wejście Maca (DDC)"), isOn: $draft.reapplyOnWake)
                     .help(L("Monitory po uśpieniu bywają zresetowane. dismena ponawia ostatnią jasność i - tylko jeśli to wejście Maca - wejście. Wejścia drugiego komputera nigdy nie wymusza. Domyślnie wyłączone."))
                 Toggle(L("Zapamiętuj i przywracaj okna przy odłączaniu monitora"), isOn: $draft.restoreWindows)
-                    .help(L("Wymaga zgody Dostępność dla dismena."))
+                    .help(L("Wymaga zgody w Ustawieniach systemowych: Prywatność i ochrona > \(str(axPermissionName()))."))
                 if draft.restoreWindows && !model.axTrusted {
-                    Button(L("Zezwól na Dostępność...")) { model.requestAccessibility() }
+                    Button(L("Daj zgodę na okna i klawisze...")) { model.requestAccessibility() }
                 }
                 Toggle(L("Nie usypiaj komputera i ekranu"), isOn: $draft.preventSleep)
                     .help(L("Domyślnie wyłączone."))

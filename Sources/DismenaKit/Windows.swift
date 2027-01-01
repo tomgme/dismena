@@ -10,6 +10,8 @@ public struct WindowInfo: Equatable {
     public var handle: Int
     /// Numer okna w systemie (CGWindowID): stały przez życie okna, inny dla okna otwartego od nowa. nil = nieznany.
     public var windowID: UInt32?
+    /// Zwykłe okno, któremu można zmienić rozmiar (nie dialog, nie pełny ekran). Używa tego tylko `WindowTiler`.
+    public var tileable = true
     public init(app: String, title: String, x: Int, y: Int, width: Int, height: Int, handle: Int = 0, windowID: UInt32? = nil) {
         self.app = app; self.title = title; self.x = x; self.y = y
         self.width = width; self.height = height; self.handle = handle; self.windowID = windowID
@@ -71,7 +73,7 @@ public final class WindowLayoutService: WindowLayoutHandling {
 
     public func capture(display: DisplayInfo) -> String? {
         guard api.isTrusted else {
-            return L("Okna nie zostaną zapamiętane: brak zgody Dostępność dla dismena (Ustawienia systemowe > Prywatność i ochrona > Dostępność)")
+            return L("Okna nie zostaną zapamiętane: dismena nie ma zgody (Ustawienia systemowe > Prywatność i ochrona > \(str(axPermissionName())))")
         }
         var seen: [String: Int] = [:]
         var saved: [SavedWindow] = []
@@ -97,7 +99,7 @@ public final class WindowLayoutService: WindowLayoutHandling {
         var all = store.load()
         guard let saved = all[displayUUID], !saved.isEmpty else { return nil }
         guard api.isTrusted else {
-            return L("Okna nie wróciły na miejsce: brak zgody Dostępność dla dismena")
+            return L("Okna nie wróciły na miejsce: dismena nie ma zgody (Prywatność i ochrona > \(str(axPermissionName())))")
         }
         let current = api.listWindows()
         var byKey: [String: [WindowInfo]] = [:]
@@ -154,19 +156,56 @@ public final class AXWindowAPI: WindowAPI {
             var raw: CFTypeRef?
             guard AXUIElementCopyAttributeValue(el, kAXWindowsAttribute as CFString, &raw) == .success,
                   let wins = raw as? [AXUIElement] else { continue }
-            let name = app.bundleIdentifier ?? app.localizedName ?? "pid\(app.processIdentifier)"
+            let name = Self.name(app)
             for w in wins {
-                guard Self.string(w, kAXRoleAttribute) == kAXWindowRole as String,
-                      Self.bool(w, kAXMinimizedAttribute) != true,
-                      let p = Self.point(w), let s = Self.size(w), s.width >= 50, s.height >= 50 else { continue }
+                guard let info = Self.info(w, name, h + 1) else { continue }
                 h += 1
                 elements[h] = w
-                out.append(WindowInfo(app: name, title: Self.string(w, kAXTitleAttribute) ?? "",
-                                      x: Int(p.x), y: Int(p.y), width: Int(s.width), height: Int(s.height), handle: h,
-                                      windowID: Self.windowID(w)))
+                out.append(info)
             }
         }
         return out
+    }
+
+    private static func name(_ app: NSRunningApplication) -> String {
+        app.bundleIdentifier ?? app.localizedName ?? "pid\(app.processIdentifier)"
+    }
+
+    private static func info(_ w: AXUIElement, _ name: String, _ handle: Int) -> WindowInfo? {
+        guard string(w, kAXRoleAttribute) == kAXWindowRole as String, bool(w, kAXMinimizedAttribute) != true,
+              let p = point(w), let s = size(w), s.width >= 50, s.height >= 50 else { return nil }
+        var info = WindowInfo(app: name, title: string(w, kAXTitleAttribute) ?? "",
+                              x: Int(p.x), y: Int(p.y), width: Int(s.width), height: Int(s.height), handle: handle, windowID: windowID(w))
+        var resizable: DarwinBoolean = false
+        AXUIElementIsAttributeSettable(w, kAXSizeAttribute as CFString, &resizable)
+        info.tileable = resizable.boolValue && string(w, kAXSubroleAttribute) == kAXStandardWindowSubrole as String && bool(w, "AXFullScreen") != true
+        return info
+    }
+
+    /// Numer okna z fokusem: dwa krótkie pytania do programu, każde najwyżej 0,5 s, więc wolno z głównego wątku.
+    public static func focusedID(pid: pid_t) -> UInt32? {
+        let el = AXUIElementCreateApplication(pid)
+        AXUIElementSetMessagingTimeout(el, 0.5)
+        var raw: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(el, kAXFocusedWindowAttribute as CFString, &raw) == .success,
+              let r = raw, CFGetTypeID(r) == AXUIElementGetTypeID() else { return nil }
+        let w = r as! AXUIElement
+        AXUIElementSetMessagingTimeout(w, 0.5)   // numer okna to drugie pytanie do programu
+        return windowID(w)
+    }
+
+    /// Jedno okno programu o numerze `id`; nil także dla pełnego ekranu. Pyta tylko ten jeden program, więc działa od razu.
+    public func window(pid: pid_t, id: UInt32) -> WindowInfo? {
+        guard let app = NSRunningApplication(processIdentifier: pid) else { return nil }
+        let el = AXUIElementCreateApplication(pid)
+        AXUIElementSetMessagingTimeout(el, 0.5)
+        var raw: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(el, kAXWindowsAttribute as CFString, &raw) == .success,
+              let w = (raw as? [AXUIElement])?.first(where: { Self.windowID($0) == id }) else { return nil }
+        AXUIElementSetMessagingTimeout(w, 0.5)
+        guard Self.bool(w, "AXFullScreen") != true, let i = Self.info(w, Self.name(app), 1) else { return nil }
+        elements = [1: w]
+        return i
     }
 
     public func move(_ w: WindowInfo, x: Int, y: Int, width: Int, height: Int) throws {
@@ -174,8 +213,10 @@ public final class AXWindowAPI: WindowAPI {
         var p = CGPoint(x: x, y: y), s = CGSize(width: width, height: height)
         guard let pv = AXValueCreate(.cgPoint, &p), let sv = AXValueCreate(.cgSize, &s) else { return }
         let e1 = AXUIElementSetAttributeValue(el, kAXPositionAttribute as CFString, pv)
-        _ = AXUIElementSetAttributeValue(el, kAXSizeAttribute as CFString, sv)
+        let e2 = AXUIElementSetAttributeValue(el, kAXSizeAttribute as CFString, sv)
         guard e1 == .success else { throw DismenaError.cgError("AX position", e1.rawValue) }
+        // Okno o stałym rozmiarze (nie `tileable`) przy odtwarzaniu wraca samym położeniem, jak dotąd.
+        guard e2 == .success || !w.tileable else { throw DismenaError.cgError("AX size", e2.rawValue) }
     }
 
     /// Prywatne `_AXUIElementGetWindow` (HIServices) przez dlsym: numer CGWindowID okna AX. Brak symbolu = nil
