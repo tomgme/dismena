@@ -86,12 +86,13 @@ struct PanelView: View {
     private var footer: some View {
         VStack(spacing: 8) {
             HStack {
+                // Także bez zgody: inaczej nie dałoby się wyłączyć aktualizacji ani blokady uśpienia z dawnej wersji.
                 Button(L("Ustawienia...")) { open("ustawienia") }.keyboardShortcut(",")
                 Button(L("Informacje o monitorach...")) { open("informacje") }
                     .help(L("Producent, model, numer seryjny (EDID), połączenie, tryb, Hz i wejście DDC każdego monitora."))
+                    .disabled(!model.axTrusted)
                 Spacer()
             }
-            .disabled(!model.axTrusted)
             HStack {
                 Button(L("O programie")) { open("oprogramie") }
                 Spacer()

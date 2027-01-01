@@ -1203,9 +1203,9 @@
   "de": "Gezogenes Fenster an Kanten und Ecken einrasten",
   "en": "Snap a dragged window to edges and corners"
  },
- "Boki = połowa, rogi = ćwiartka, góra = cały ekran, dół = trzecie. Przed puszczeniem widać podgląd. Z klawiszem ⌥ okno zostaje tam, gdzie je puścisz. Na biurku układanym automatycznie przeciąganie zamienia okna miejscami.": {
-  "de": "Seiten = Hälfte, Ecken = Viertel, oben = ganzer Bildschirm, unten = Drittel. Vor dem Loslassen siehst du eine Vorschau. Mit ⌥ bleibt das Fenster, wo du es loslässt. Auf einem automatisch angeordneten Schreibtisch tauscht Ziehen die Fenster.",
-  "en": "Sides = half, corners = quarter, top = full screen, bottom = thirds. A preview shows before you let go. With ⌥ the window stays where you drop it. On an automatically arranged desktop, dragging swaps windows."
+ "Boki = połowa, rogi = ćwiartka, góra = maksymalizuj, dół = trzecie. Przed puszczeniem widać podgląd. Z klawiszem ⌥ okno zostaje tam, gdzie je puścisz. Na biurku układanym automatycznie przeciąganie zamienia okna miejscami.": {
+  "de": "Seiten = Hälfte, Ecken = Viertel, oben = maximieren, unten = Drittel. Vor dem Loslassen siehst du eine Vorschau. Mit ⌥ bleibt das Fenster, wo du es loslässt. Auf einem automatisch angeordneten Schreibtisch tauscht Ziehen die Fenster.",
+  "en": "Sides = half, corners = quarter, top = maximize, bottom = thirds. A preview shows before you let go. With ⌥ the window stays where you drop it. On an automatically arranged desktop, dragging swaps windows."
  },
  "Odstęp między oknami: %@ pt": {
   "de": "Abstand zwischen Fenstern: %@ pt",

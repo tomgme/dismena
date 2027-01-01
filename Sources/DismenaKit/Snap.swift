@@ -289,11 +289,12 @@ public final class WindowSnapper {
     @discardableResult
     public func release(_ w: WindowInfo, from start: CGRect, at p: CGPoint, screens: [SnapScreen]) -> Bool {
         guard let id = w.windowID, let s = states[id], Self.close(s.frame, start), w.tileable else { return false }
-        states[id] = nil
         guard let i = screens.firstIndex(where: { $0.frame.contains(p) }) else { return false }
         let share = min(max((p.x - w.frame.minX) / w.frame.width, 0), 1)
         let f = CGRect(x: (p.x - share * s.original.width).rounded(), y: w.frame.minY, width: s.original.width, height: s.original.height)
-        return (try? move(w, Self.inside(f, screens[i].area), screens)) != nil
+        guard (try? move(w, Self.inside(f, screens[i].area), screens)) != nil else { return false }   // dawna ramka zostaje dla "przywróć"
+        states[id] = nil
+        return true
     }
 
     private func move(_ w: WindowInfo, _ f: CGRect, _ screens: [SnapScreen]) throws {

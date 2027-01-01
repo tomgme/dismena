@@ -42,6 +42,18 @@ final class SnapTests: XCTestCase {
         XCTAssertEqual(m.moves.count, 0)
     }
 
+    func testSkippedReleaseKeepsOriginalForRestore() throws {
+        let (m, _) = make()
+        var same = true
+        let s = WindowSnapper(api: m) { _ in same }
+        let placed = try run(.leftHalf, m, s)
+        m.list[0].x += 400; m.list[0].y += 200
+        same = false
+        XCTAssertFalse(s.release(m.listWindows()[0], from: placed, at: CGPoint(x: 1000, y: 300), screens: screens))
+        same = true
+        XCTAssertEqual(try run(.restore, m, s), start)
+    }
+
     func testRestoreAfterSeveralMoves() throws {
         let (m, s) = make()
         try run(.leftHalf, m, s); try run(.maximize, m, s); try run(.larger, m, s)

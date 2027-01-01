@@ -14,7 +14,7 @@ Disconnect a monitor from your Mac without unplugging the cable. One click in th
 - Switch a monitor to a second computer and back, with your own shortcuts
 - Resolution and refresh rate menu; an unconfirmed mode reverts after 15 seconds
 - Blue light reduction per display
-- Display arrangement and window positions restored after reconnecting
+- Display arrangement restored after reconnecting; after disconnecting in dismena, windows it recognizes return to their places
 - Place the front window with a shortcut or a panel button: halves, corners, thirds, maximize, center, next display
 - Snap a dragged window to an edge or corner, with a preview; hold ⌥ to leave it where you drop it. On a desktop arranged automatically, dragging swaps windows instead
 - Arrange up to 10 standard, resizable windows on a monitor's current desktop: equal, or two large and the rest smaller, on demand or automatically
@@ -34,7 +34,7 @@ Disconnect a monitor from your Mac without unplugging the cable. One click in th
 | Restore previous size and place | ⌃⌥ ⌫ |
 | Next, previous display | ⌃⌥⌘ → ← |
 
-Pressing ⌃⌥ ← or ⌃⌥ → again moves the window to the neighboring display. Every shortcut can be changed or turned off in Settings, where you will also find fourths, sixths and eighths. While Rectangle is running, dismena leaves window shortcuts and snapping to it.
+Pressing ⌃⌥ ← or ⌃⌥ → again moves the window to the neighboring display. Every shortcut can be changed or turned off in Settings, where you will also find fourths, sixths and eighths. While Rectangle, Magnet, BetterSnapTool or Moom is running, dismena leaves window shortcuts and snapping to it.
 
 macOS has its own tiling at the screen edge. If the two get in each other's way, turn one off: in System Settings > Desktop & Dock, or in dismena's Settings.
 
@@ -42,7 +42,7 @@ macOS has its own tiling at the screen edge. If the two get in each other's way,
 
 macOS 14 or later on Apple Silicon. Intel Macs are not supported. Brightness, volume and input switching need a monitor with DDC/CI, and some docks and adapters do not pass it through.
 
-Accessibility permission is required since 0.9.1. dismena asks for it on first launch and uses it to place and restore windows, to notice that you are dragging one, and to handle the brightness and volume keys. In macOS 27 the screen is called System & App Protection Override. Without the permission the panel only lets you reconnect a disconnected display and, if the Mac's input is known, switch the picture back to the Mac. The monitor shortcuts work too.
+Accessibility permission is required since 0.9.1. dismena asks for it on first launch and uses it to place and restore windows, to notice that you are dragging one, and to handle the brightness and volume keys. In macOS 27 the screen is called System & App Protection Override. Without the permission the panel only lets you reconnect a disconnected display, switch the picture back to the Mac if its input is known, and open Settings. The monitor shortcuts work too.
 
 dismena uses private macOS functions to disconnect displays and talk to monitors, so a macOS update can break them. Changes last for the current session: after a restart macOS sees all displays again.
 
@@ -56,7 +56,7 @@ A signed and notarized build: [dismena.gmerek.at](https://dismena.gmerek.at)
 - 0.9.0: place a single window with a shortcut, a panel button or by dragging it to an edge; adjustable gap between windows (6 points by default)
 - 0.9.1: the Accessibility permission is the first step after launch
 - 0.9.2: the panel fits again, its left edge was cut off in 0.9.0 and 0.9.1
-- 0.9.3: a monitor left on the second computer can be switched back to the Mac before the permission is granted, if the Mac's input is known; placing a single window is skipped if the display arrangement changed just before it; turning off automatic updates also stops background checks
+- 0.9.3: a monitor left on the second computer can be switched back to the Mac before the permission is granted, if the Mac's input is known; turning off automatic updates also stops background checks
 
 ## Build
 

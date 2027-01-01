@@ -10,7 +10,9 @@ final class AppModel: ObservableObject {
     @Published var message: String = ""
     @Published var launchAtLogin: Bool = SMAppService.mainApp.status == .enabled
     @Published var config: DismenaConfig
-    @Published var axTrusted: Bool = AXIsProcessTrusted()
+    @Published var axTrusted: Bool = AXIsProcessTrusted() {
+        didSet { if axTrusted != oldValue { registerHotKeys() } }   // skróty okien tylko ze zgodą
+    }
     @Published var sleepBlocked: Bool = false
     /// B3: poziomy jasności/głośności/niebieskiego per monitor (UUID).
     @Published var levels: [String: DisplayLevels] = [:]
@@ -617,8 +619,9 @@ final class AppModel: ObservableObject {
 
     // MARK: ruchy pojedynczym oknem
 
-    /// Rectangle robi to samo na tych samych skrótach: gdy działa, dismena nie rusza okna drugi raz.
-    private static let otherSnappers = ["com.knollsoft.Rectangle", "com.knollsoft.Hookshot"]
+    /// Te programy robią to samo, często na tych samych skrótach: gdy działają, dismena nie rusza okna drugi raz.
+    /// Kolejno: Rectangle, Rectangle Pro, Magnet, BetterSnapTool, Moom.
+    private static let otherSnappers = ["com.knollsoft.Rectangle", "com.knollsoft.Hookshot", "com.crowdcafe.windowmagnet", "com.hegenberg.BetterSnapTool", "com.manytricks.Moom"]
     private var otherSnapperRuns: Bool {
         Self.otherSnappers.contains { !NSRunningApplication.runningApplications(withBundleIdentifier: $0).isEmpty }
     }
@@ -789,7 +792,8 @@ final class AppModel: ObservableObject {
             else { message = L("skrót \(str(h.symbols)): RegisterEventHotKey=\(str(st))") }
         }
         keysYielded = otherSnapperRuns
-        guard config.snapKeysOn, !keysYielded else { return }
+        // Bez zgody ruch się nie uda, a zajęty skrót nie dotarłby do programu na wierzchu.
+        guard config.snapKeysOn, !keysYielded, AXIsProcessTrusted() else { return }
         let taken = config.hotkeys.compactMap { h in KeyCodes.keyCode(h.key).map { ($0, KeyCodes.carbonModifiers(h.modifiers)) } }
         for (i, a) in SnapAction.allCases.enumerated() {
             guard let k = config.snapKey(a), let mods = KeyCodes.carbonModifiers(k.modifiers), !taken.contains(where: { $0 == (k.code, mods) }) else { continue }
