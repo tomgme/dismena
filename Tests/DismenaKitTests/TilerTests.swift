@@ -172,7 +172,10 @@ final class TilerTests: XCTestCase {
     func testRejectedMoveIsRetriedWithLimit() {
         let m = MockWindows([win(1, x: 3400), win(2, x: 4000)]); m.failMoveFor = [2]
         let t = WindowTiler(api: m)
+        var clock = 0.0; t.now = { clock }
         settle(t, [1, 2]); m.failMoveFor = []
+        XCTAssertEqual(settle(t, [1, 2]), 0)   // następna próba dopiero po sekundzie
+        clock = 2
         XCTAssertEqual(settle(t, [1, 2]), 1)
         XCTAssertEqual(settle(t, [1, 2]), 0)
     }
@@ -217,15 +220,17 @@ final class TilerTests: XCTestCase {
         XCTAssertEqual(u.tick(visible: [1], display: aoc, area: area, layout: .equal, mouseDown: false), 0)
     }
 
-    func testSilentAppGetsRetriesBeforeRearranging() {
+    func testSilentAppKeepsItsPlaceAndDoesNotBlockOthers() {
         let m = MockWindows([win(1, x: 3400), win(2, x: 4000)])
         let t = WindowTiler(api: m)
         settle(t, [1, 2]); m.moves = []
         m.list.append(win(3, x: 5000))
         let full = m.list
         m.list.removeAll { $0.handle == 2 }   // program okna 2 chwilowo nie odpowiada
-        XCTAssertEqual(settle(t, [1, 2, 3]), 0)
-        m.list = full
+        // Reszta układa się od razu, a okno 2 zachowuje swoje pole i dostaje je, gdy program odpowie.
+        XCTAssertEqual(settle(t, [1, 2, 3]), 2)
+        XCTAssertEqual(Set(m.moves.map(\.0)), [1, 3])
+        m.list = m.list + full.filter { $0.handle == 2 }
         settle(t, [1, 2, 3])
         XCTAssertEqual(Set(m.moves.map(\.0)), [1, 2, 3])
     }

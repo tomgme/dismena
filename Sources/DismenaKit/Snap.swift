@@ -214,7 +214,7 @@ public enum SnapZone {
 
 /// Ustawia jedno okno i pamięta, jakie było wcześniej. Wszystkie wywołania z jednej kolejki.
 public final class WindowSnapper {
-    private struct State { var action: SnapAction; var frame: CGRect; var original: CGRect }
+    private struct State { var action: SnapAction; var frame: CGRect; var original: CGRect; var slot: CGRect; var gap: CGFloat }
     private let api: WindowAPI
     private var states: [UInt32: State] = [:]
     private let unchanged: ([SnapScreen]) -> Bool
@@ -273,13 +273,16 @@ public final class WindowSnapper {
             if let a = reread() { try? move(a, cur, screens) }
             throw error
         }
+        // Pole, a nie ramka: Terminal zaokrągla rozmiar do znaków, a sąsiadów łączy wspólna linia pól.
+        var slot = final
         if let a = reread() {
+            if abs(a.frame.minX - final.minX) > 2 || abs(a.frame.minY - final.minY) > 2 { slot = Self.inside(a.frame, screens[at].area) }
             // Program z większym rozmiarem minimalnym zostaje cały na ekranie.
             final = Self.inside(a.frame, screens[at].area)
             if final.origin != a.frame.origin { do { try move(a, final, screens) } catch is ScreensChanged { return false } }
         }
         if let id = w.windowID {
-            states[id] = action == .restore ? nil : State(action: act, frame: final, original: placed?.original ?? original ?? cur)
+            states[id] = action == .restore ? nil : State(action: act, frame: final, original: placed?.original ?? original ?? cur, slot: slot, gap: gap)
         }
         return true
     }
@@ -295,6 +298,21 @@ public final class WindowSnapper {
         guard (try? move(w, Self.inside(f, screens[i].area), screens)) != nil else { return false }   // dawna ramka zostaje dla "przywróć"
         states[id] = nil
         return true
+    }
+
+    /// Pola okien, które nadal stoją tam, gdzie je postawiliśmy, z tym samym odstępem co teraz.
+    public func placed(_ actual: [UInt32: CGRect], gap: CGFloat) -> [UInt32: CGRect] {
+        states.filter { k, s in s.gap == gap && actual[k].map { Self.close($0, s.frame) } ?? false }.mapValues(\.slot)
+    }
+
+    /// Nowe ramki po przeciągnięciu krawędzi: "przywróć" nadal zna ramkę sprzed ruchu. Okno nie stoi już na połowie,
+    /// więc ten sam skrót ma je tam znów postawić, a nie przenieść na sąsiedni ekran (`restore` = miejsce bez nazwy).
+    /// `frames` = nowe pola, `stood` = ramki, które programy przyjęły.
+    public func adopt(_ frames: [UInt32: CGRect], stood: [UInt32: CGRect]) {
+        for (k, f) in stood {
+            guard let s = states[k], let slot = frames[k] else { continue }
+            states[k] = State(action: Self.close(s.slot, slot) ? s.action : .restore, frame: f, original: s.original, slot: slot, gap: s.gap)
+        }
     }
 
     private func move(_ w: WindowInfo, _ f: CGRect, _ screens: [SnapScreen]) throws {

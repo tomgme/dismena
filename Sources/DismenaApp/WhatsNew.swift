@@ -38,7 +38,7 @@ struct WhatsNewView: View {
 
 @MainActor
 enum WhatsNew {
-    static let notes = Release.notes(dir: Bundle.main.resourceURL?.appendingPathComponent("changelog"), lang: appLanguage())
+    static var notes: [Release.Notes] { Release.notes(dir: Bundle.main.resourceURL?.appendingPathComponent("changelog"), lang: appLanguage()) }
     private static var window: NSWindow?
 
     static func show() {
@@ -50,6 +50,12 @@ enum WhatsNew {
         w.center()
         NSApp.activate(ignoringOtherApps: true)
         w.makeKeyAndOrderFront(nil)
+    }
+
+    /// Otwarte okno w nowym języku, bez wyciągania go na wierzch.
+    static func reload() {
+        guard let w = window, w.isVisible else { return }
+        w.contentViewController = NSHostingController(rootView: WhatsNewView { w.close() })
     }
 
     static func showAfterUpdate(usedBefore: Bool) {

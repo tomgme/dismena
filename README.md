@@ -18,6 +18,7 @@ Disconnect a monitor from your Mac without unplugging the cable. One click in th
 - Place the front window with a shortcut or a panel button: halves, corners, thirds, maximize, center, next display
 - Snap a dragged window to an edge or corner, with a preview; hold ⌥ to leave it where you drop it. On a desktop arranged automatically, dragging swaps windows instead
 - Arrange up to 10 standard, resizable windows on a monitor's current desktop: equal, or two large and the rest smaller, on demand or automatically
+- Drag the edge of a window dismena has placed and the windows next to it resize with it, horizontally and vertically
 
 ## Window shortcuts
 
@@ -58,6 +59,7 @@ A signed and notarized build: [dismena.gmerek.at](https://dismena.gmerek.at)
 - 0.9.2: the panel fits again, its left edge was cut off in 0.9.0 and 0.9.1
 - 0.9.3: a monitor left on the second computer can be switched back to the Mac before the permission is granted, if the Mac's input is known; turning off automatic updates also stops background checks
 - 0.9.4: the app inside the disk image carries Apple's notarization ticket; without it, updating from within the app could stop
+- 0.10.0: drag a window's edge and its neighbours adjust as you go (hold ⌥ to change only that one); automatic arranging settles within about half a second; choose the app's language in Settings
 
 ## Build
 

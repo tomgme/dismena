@@ -1282,5 +1282,13 @@
  "Podłącz %@": {
   "de": "%@ verbinden",
   "en": "Connect %@"
+ },
+ "Jak w systemie": {
+  "de": "Wie im System",
+  "en": "Same as system"
+ },
+ "Język": {
+  "de": "Sprache",
+  "en": "Language"
  }
 }

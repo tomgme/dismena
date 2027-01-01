@@ -1,0 +1,21 @@
+{
+  "date": "2027-01-01",
+  "pl": [
+    "Przeciągasz krawędź okna, a sąsiednie dopasowują się na bieżąco, w poziomie i w pionie. Działa w układzie okien i przy oknach ustawionych skrótem albo przyciągnięciem. Z klawiszem ⌥ zmienia się tylko to jedno okno",
+    "Układ na biurku z automatycznym układaniem jest gotowy w około pół sekundy od otwarcia albo zamknięcia okna, dawniej po 1-2 sekundach",
+    "Zmienione szerokości i wysokości zostają, gdy na chwilę otworzysz dodatkowe okno. Przycisk układu w panelu przywraca równe pola",
+    "Język programu wybierzesz w Ustawieniach: polski, niemiecki, angielski albo taki jak w systemie"
+  ],
+  "de": [
+    "Ziehst du am Rand eines Fensters, passen sich die Nachbarfenster sofort an, waagerecht und senkrecht. Das gilt für angeordnete Fenster und für Fenster, die du per Kurzbefehl oder durch Einrasten platziert hast. Mit ⌥ ändert sich nur dieses eine Fenster",
+    "Auf einem automatisch angeordneten Schreibtisch sitzen die Fenster etwa eine halbe Sekunde nach dem Öffnen oder Schließen eines Fensters, früher erst nach 1-2 Sekunden",
+    "Geänderte Breiten und Höhen bleiben erhalten, wenn du kurz ein weiteres Fenster öffnest. Der Anordnungsknopf im Panel stellt gleiche Felder wieder her",
+    "Die Sprache des Programms wählst du in den Einstellungen: Polnisch, Deutsch, Englisch oder wie im System"
+  ],
+  "en": [
+    "Drag the edge of a window and its neighbours adjust as you go, horizontally and vertically. It works for arranged windows and for windows placed with a shortcut or by snapping. Hold ⌥ to change only that one window",
+    "On a desktop arranged automatically, windows settle about half a second after you open or close one; it used to take 1-2 seconds",
+    "Widths and heights you changed are kept when you briefly open another window. The arrange button in the panel brings equal fields back",
+    "Choose the app's language in Settings: Polish, German, English or the same as the system"
+  ]
+}

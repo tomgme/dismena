@@ -34,6 +34,16 @@ public protocol WindowAPI {
     var isTrusted: Bool { get }
     func listWindows() -> [WindowInfo]
     func move(_ w: WindowInfo, x: Int, y: Int, width: Int, height: Int) throws
+    /// Kilka okien naraz; wynik w tej samej kolejności, nil = udało się.
+    func moveAll(_ m: [(WindowInfo, CGRect)]) -> [Error?]
+}
+
+public extension WindowAPI {
+    func moveAll(_ m: [(WindowInfo, CGRect)]) -> [Error?] {
+        m.map { w, f in
+            do { try move(w, x: Int(f.minX), y: Int(f.minY), width: Int(f.width), height: Int(f.height)); return nil } catch { return error }
+        }
+    }
 }
 
 /// Zapis okien czekających na powrót ekranu: uuid ekranu -> okna. Plik obok state.json.
@@ -136,6 +146,8 @@ public final class WindowLayoutService: WindowLayoutHandling {
 /// Prawdziwe AX. Wymaga zgody Dostępność (AXIsProcessTrusted).
 public final class AXWindowAPI: WindowAPI {
     private var elements: [Int: AXUIElement] = [:]
+    /// Tylko te programy; nil = wszystkie.
+    public var only: Set<pid_t>?
     public init() {}
 
     public var isTrusted: Bool { AXIsProcessTrusted() }
@@ -148,23 +160,42 @@ public final class AXWindowAPI: WindowAPI {
 
     public func listWindows() -> [WindowInfo] {
         elements = [:]
-        var out: [WindowInfo] = []
-        var h = 0
-        for app in NSWorkspace.shared.runningApplications where app.activationPolicy == .regular {
-            let el = AXUIElementCreateApplication(app.processIdentifier)
+        let apps = NSWorkspace.shared.runningApplications.filter { $0.activationPolicy == .regular && only?.contains($0.processIdentifier) != false }
+        // Każdy program odpowiada osobno, zwykle po 15-25 ms, więc pytamy wszystkie naraz.
+        let found = Self.parallel(apps.count) { i -> [(AXUIElement, WindowInfo)] in
+            let el = AXUIElementCreateApplication(apps[i].processIdentifier)
             AXUIElementSetMessagingTimeout(el, 0.5)
             var raw: CFTypeRef?
             guard AXUIElementCopyAttributeValue(el, kAXWindowsAttribute as CFString, &raw) == .success,
-                  let wins = raw as? [AXUIElement] else { continue }
-            let name = Self.name(app)
-            for w in wins {
-                guard let info = Self.info(w, name, h + 1) else { continue }
-                h += 1
-                elements[h] = w
-                out.append(info)
-            }
+                  let wins = raw as? [AXUIElement] else { return [] }
+            let name = Self.name(apps[i])
+            return wins.compactMap { w in Self.info(w, name, 0).map { (w, $0) } }
+        }
+        var out: [WindowInfo] = []
+        for (w, info) in found.joined() {
+            var info = info
+            info.handle = out.count + 1
+            elements[info.handle] = w
+            out.append(info)
         }
         return out
+    }
+
+    private static func parallel<T>(_ n: Int, _ work: @escaping (Int) -> T) -> [T] {
+        var out = [T?](repeating: nil, count: n)
+        let lock = NSLock()
+        DispatchQueue.concurrentPerform(iterations: n) { i in
+            let r = work(i)
+            lock.lock(); out[i] = r; lock.unlock()
+        }
+        return out.map { $0! }
+    }
+
+    public func moveAll(_ m: [(WindowInfo, CGRect)]) -> [Error?] {
+        Self.parallel(m.count) { i in
+            let (w, f) = m[i]
+            do { try self.move(w, x: Int(f.minX), y: Int(f.minY), width: Int(f.width), height: Int(f.height)); return nil } catch { return error }
+        }
     }
 
     private static func name(_ app: NSRunningApplication) -> String {

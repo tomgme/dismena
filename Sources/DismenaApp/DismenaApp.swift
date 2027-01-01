@@ -8,6 +8,8 @@ import DismenaKit
 final class AppModel: ObservableObject {
     @Published var rows: [DisplayRow] = []
     @Published var message: String = ""
+    /// nil = jak w systemie. Zmiana odświeża wszystkie widoki z tym modelem.
+    @Published private(set) var language = AppLanguage.choice()
     @Published var launchAtLogin: Bool = SMAppService.mainApp.status == .enabled
     @Published var config: DismenaConfig
     @Published var axTrusted: Bool = AXIsProcessTrusted() {
@@ -25,6 +27,7 @@ final class AppModel: ObservableObject {
     @Published var canRevertMode: Set<String> = []
     @Published var details: [MonitorDetails] = []
     @Published var detailsLoading = false
+    private var languageChanges = 0
     /// Zmiana trybu czeka na potwierdzenie: UUID -> nazwa. Bez "Zachowaj" tryb sam wraca po 15 s.
     @Published var pendingModeConfirm: [String: String] = [:]
 
@@ -50,12 +53,24 @@ final class AppModel: ObservableObject {
     private var tilers: [String: WindowTiler] = [:]
     private var tileTimer: Timer?
     private var tileBusy = false
-    private var dragStart: (point: CGPoint, windows: [(id: UInt32, frame: CGRect, pid: pid_t)])?
+    /// Okna z ostatniego szybkiego sprawdzenia i ile sprawdzeń co 0,1 s zostało po zmianie.
+    private var seenWindows: Set<UInt32> = []
+    private var hotTicks = 0, tickCount = 0
+    /// `grip` = numer chwycenia, żeby zaległy koniec poprzedniego przeciągnięcia nie trafił w następne.
+    private typealias DragStart = (point: CGPoint, windows: [(id: UInt32, frame: CGRect, pid: pid_t)], grip: Int)
+    private var dragStart: DragStart?
+    private var gripCount = 0, endedGrip = 0
     // Ruchy pojedynczym oknem; `snapper` i `snapAPI` tylko na `tileQueue`
     private let snapAPI = AXWindowAPI()
     private lazy var snapper = WindowSnapper(api: snapAPI, unchanged: TileScreen.unchanged)
     private lazy var preview = SnapPreview()
     private var snapperWatch: NSKeyValueObservation?
+    /// Okno, którego krawędź ciągnie użytkownik; sam `EdgeResizer` żyje na `tileQueue`.
+    private final class ResizeBox {
+        var resizer: EdgeResizer?, tiler: Set<UInt32> = [], frame = CGRect.null, area = CGRect.null
+    }
+    private var resizing: (id: UInt32, display: String, box: ResizeBox, grip: Int, ending: Bool)?
+    private var resizeBusy = false, resizeAgain = false
     /// Skróty okien oddane programowi Rectangle.
     private var keysYielded = false
     private var zone: (action: SnapAction, screen: String)?
@@ -251,10 +266,15 @@ final class AppModel: ObservableObject {
     func loadDetails() {
         guard !detailsLoading else { return }
         detailsLoading = true
+        let asked = languageChanges
         let svc = MonitorInfoService(api: displayAPI, modes: modeAPI, probe: SystemDisplayProbe(), ddc: SystemDDCProvider(), config: config)
         ioQueue.async { [weak self] in
             let d = svc.all()
-            DispatchQueue.main.async { MainActor.assumeIsolated { self?.details = d; self?.detailsLoading = false } }
+            DispatchQueue.main.async { MainActor.assumeIsolated {
+                guard let self else { return }
+                self.detailsLoading = false
+                if self.languageChanges == asked { self.details = d } else { self.loadDetails() }   // język zmieniony w trakcie odczytu
+            } }
         }
     }
 
@@ -473,6 +493,16 @@ final class AppModel: ObservableObject {
         if config.preventSleep && !sleepBlocked { message = L("Nie udało się włączyć blokady uśpienia") }
     }
 
+    func setLanguage(_ code: String?) {
+        AppLanguage.choose(code)
+        message = ""   // gotowe teksty w poprzednim języku
+        Updater.shared.languageChanged()
+        language = code; languageChanges += 1
+        if !details.isEmpty { details = []; loadDetails() }
+        WhatsNew.reload()
+        modesDirty = true; refresh()   // tytuły grup trybów ekranu
+    }
+
     func setPreventSleep(_ on: Bool) {
         var c = config; c.preventSleep = on
         apply(c)
@@ -533,27 +563,45 @@ final class AppModel: ObservableObject {
             MainActor.assumeIsolated { self?.refreshSpaces() }
         }
         // Przeciąganie okien z układu: tylko nasłuch myszy, bez przechwytywania.
-        NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .leftMouseUp, .leftMouseDragged]) { [weak self] e in
+        NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .leftMouseUp, .leftMouseDragged, .flagsChanged]) { [weak self] e in
             let type = e.type
-            MainActor.assumeIsolated { type == .leftMouseDragged ? self?.dragged() : self?.mouse(down: type == .leftMouseDown) }
+            MainActor.assumeIsolated {
+                if type == .flagsChanged {   // ⌥ wciśnięte przy nieruchomej myszy
+                    if let self, self.resizing != nil, let s = self.dragStart { self.resizeStep(s) }
+                    return
+                }
+                type == .leftMouseDragged ? self?.dragged() : self?.mouse(down: type == .leftMouseDown)
+            }
         }
     }
 
     private func applyTiling() {
         tileTimer?.invalidate(); tileTimer = nil
         guard config.tiling.values.contains(where: \.auto) else { return }
-        tileTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
-            MainActor.assumeIsolated { self?.autoTile() }
+        // Spis okien kosztuje ok. 0,2 ms, więc zmianę widać po najwyżej 0,1 s; programy pytamy dopiero po zmianie i raz na sekundę.
+        tileTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                self.tickCount += 1
+                let now = Set(TileScreen.windows().map(\.id))
+                if now != self.seenWindows { self.seenWindows = now; self.hotTicks = 10 }
+                if self.hotTicks > 0 { self.hotTicks -= 1 } else if self.tickCount % 10 != 0 { return }
+                self.autoTile()
+            }
         }
     }
 
     private func autoTile() {
-        guard !tileBusy, busyOps == 0 else { return }
+        guard !tileBusy, busyOps == 0, resizing == nil else { return }
         refreshSpaces()
         let mouse = NSEvent.pressedMouseButtons != 0
         for d in displayAPI.activeDisplays() {
             guard let s = tileKey(d.uuid).flatMap({ config.tiling[$0] }), s.auto else { continue }
-            tile(d.uuid) { t, on, frame, area in t.tick(visible: on, display: frame, area: area, layout: s.layout, mouseDown: mouse) }
+            tile(d.uuid) { t, on, frame, area in
+                let same = t.unchanged   // `tile` ustawia ją od nowa przy każdym wywołaniu
+                t.unchanged = { same() && !CGEventSource.buttonState(.combinedSessionState, button: .left) }
+                t.tick(visible: on, display: frame, area: area, layout: s.layout, mouseDown: mouse)
+            }
         }
         tileBusy = true
         tileQueue.async { [weak self] in DispatchQueue.main.async { MainActor.assumeIsolated { self?.tileBusy = false } } }
@@ -569,9 +617,13 @@ final class AppModel: ObservableObject {
         let id = d.id, space = spaces, gap = CGFloat(config.windowGap)
         tileQueue.async {
             t.gap = gap
+            t.unchanged = { CGDisplayIsActive(id) != 0 && CGDisplayBounds(id) == frame && TileScreen.currentSpaces() == space }
             // Zanim przyszła kolej, monitor mógł zniknąć albo zmienić tryb, a biurko się przełączyć.
-            guard CGDisplayIsActive(id) != 0, CGDisplayBounds(id) == frame, TileScreen.currentSpaces() == space else { return }
-            work(t, TileScreen.windows().filter { frame.contains(CGPoint(x: $0.frame.midX, y: $0.frame.midY)) }.map(\.id), frame, area)
+            guard t.unchanged() else { return }
+            let all = TileScreen.windows()
+            // Pytamy tylko programy z oknami na tym monitorze: reszta tylko wydłużałaby odpowiedź.
+            (t.api as? AXWindowAPI)?.only = Set(all.filter { $0.frame.intersects(frame) }.map(\.pid))
+            work(t, TileScreen.onCurrentSpace(all.filter { frame.contains(CGPoint(x: $0.frame.midX, y: $0.frame.midY)) }.map(\.id)), frame, area)
         }
     }
 
@@ -580,10 +632,22 @@ final class AppModel: ObservableObject {
         let target = zone
         zone = nil
         if target != nil { preview.hide() }
-        guard !tilers.isEmpty || config.snapDrag, let p = CGEvent(source: nil)?.location else { dragStart = nil; return }
-        if down { dragStart = (p, TileScreen.windows()); return }
-        guard let start = dragStart, busyOps == 0 else { return }
+        guard let p = CGEvent(source: nil)?.location else { dragStart = nil; endResize(); return }
+        if down {
+            gripCount += 1
+            dragStart = (p, TileScreen.windows(), gripCount)
+            endResize()   // poprzednie przeciągnięcie czeka jeszcze na koniec: kończymy je, zanim ruszy nowe
+            return
+        }
+        guard let start = dragStart else { return }
         dragStart = nil
+        guard busyOps == 0 else { dropResize(start); return }
+        let active = resizing?.grip == start.grip
+        // Samo kliknięcie to nie ciągnięcie, nawet gdy program po nim zmieni rozmiar okna.
+        if active, NSEvent.modifierFlags.contains(.option) { endResize(cancel: true) }
+        else if active || hypot(p.x - start.point.x, p.y - start.point.y) > 3 && !edgeWindows(start).isEmpty && !NSEvent.modifierFlags.contains(.option) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in MainActor.assumeIsolated { self?.finishResize(start) } }
+        }
         // Z ⌥ okno zostaje tam, gdzie je puszczono: jedyny sposób, żeby wyjąć je z układu bez zamykania programu.
         guard !NSEvent.modifierFlags.contains(.option) else { return }
         // Chwyt przy krawędzi to zmiana rozmiaru, a nie przenoszenie; krótki ruch to kliknięcie.
@@ -594,7 +658,7 @@ final class AppModel: ObservableObject {
         // Chwila dla programu (i Rectangle) na własne ustawienie okna po puszczeniu.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in MainActor.assumeIsolated {
             guard let self, let now = TileScreen.windows().first(where: { $0.id == w.id }),
-                  now.frame.origin != w.frame.origin else { return }
+                  now.frame.origin != w.frame.origin, EdgeDrag.edges(from: w.frame, to: now.frame) == nil || now.frame.size == w.frame.size else { return }
             if let target, self.canSnapByDrag(target.screen) {
                 self.snap(target.action, pid: w.pid, id: w.id, on: target.screen, original: w.frame, screens: screens)
                 return
@@ -615,6 +679,113 @@ final class AppModel: ObservableObject {
             // Środek przeciągniętego okna może leżeć poza monitorem, więc jego widoczność sprawdzamy osobno.
             self.tile(d.uuid) { t, on, frame, area in t.drop(w.id, at: p, visible: on + TileScreen.windows().map(\.id).filter { $0 == w.id }, display: frame, area: area, layout: s.layout) }
         } }
+    }
+
+    // MARK: przeciąganie krawędzi
+
+    /// Okna, których krawędź mogła zostać chwycona: pas przy krawędzi sięga trochę na zewnątrz i do środka.
+    private func edgeWindows(_ s: DragStart) -> [(id: UInt32, frame: CGRect, pid: pid_t)] {
+        s.windows.filter { $0.frame.insetBy(dx: -8, dy: -8).contains(s.point) && !$0.frame.insetBy(dx: 20, dy: 20).contains(s.point) }
+    }
+
+    /// Zaczyna, gdy któreś z tych okien naprawdę zmieniło rozmiar. Sąsiedzi: okna z układu i ustawione skrótem albo przyciągnięciem.
+    private func beginResize(_ s: DragStart) -> Bool {
+        if let r = resizing { return r.grip == s.grip && !r.ending }
+        guard s.grip > endedGrip else { return false }
+        let near = edgeWindows(s)
+        guard busyOps == 0, !near.isEmpty else { return false }
+        let now = TileScreen.windows()
+        guard let w = near.first(where: { a in
+            now.contains { $0.id == a.id && EdgeDrag.edges(from: a.frame, to: $0.frame).map { EdgeDrag.grabbed(a.frame, at: s.point, $0) } == true }
+        }),
+              let d = displayAPI.activeDisplays().first(where: { CGRect(x: $0.x, y: $0.y, width: $0.width, height: $0.height).contains(CGPoint(x: w.frame.midX, y: w.frame.midY)) })
+        else { return false }
+        refreshSpaces()
+        let box = ResizeBox(), snapper = snapper, gap = CGFloat(config.windowGap)
+        // Ramki sprzed chwycenia: okno pod myszą już się zmieniło.
+        let frames = Dictionary(s.windows.map { ($0.id, $0.frame) }, uniquingKeysWith: { a, _ in a })
+        resizing = (w.id, d.uuid, box, s.grip, false)
+        tile(d.uuid) { t, on, frame, area in
+            let api = AXWindowAPI()
+            api.only = Set(s.windows.filter { $0.frame.intersects(frame) }.map(\.pid))
+            let tiled = t.placed(area: area, actual: frames)
+            let placed = snapper.placed(frames, gap: gap).filter { frame.contains(CGPoint(x: $0.value.midX, y: $0.value.midY)) }.merging(tiled) { _, t in t }
+            box.tiler = Set(tiled.keys); box.frame = frame; box.area = area
+            box.resizer = EdgeResizer(api: api, id: w.id, start: w.frame, placed: placed, visible: on, gap: gap, area: area)
+        }
+        return true
+    }
+
+    /// Sąsiedzi idą za krawędzią na bieżąco; następny krok dopiero, gdy poprzedni się skończył.
+    private func resizeStep(_ s: DragStart) {
+        if resizeBusy { resizeAgain = true; return }
+        guard !NSEvent.modifierFlags.contains(.option) else {
+            if resizing?.grip == s.grip { endResize(cancel: true, released: false) }
+            return
+        }
+        guard busyOps == 0, beginResize(s), let r = resizing else { return }
+        resizeBusy = true; resizeAgain = false
+        tile(r.display) { _, _, frame, area in
+            guard let z = r.box.resizer, frame == r.box.frame, area == r.box.area,
+                  let now = Self.allow(z, frame, released: false).first(where: { $0.id == r.id }) else { return }
+            z.update(now.frame)
+        }
+        tileQueue.async { [weak self] in
+            DispatchQueue.main.async { MainActor.assumeIsolated {
+                guard let self else { return }
+                self.resizeBusy = false
+                // Ruch myszy w czasie kroku: jeszcze raz, inaczej sąsiad stanąłby kilka punktów za krawędzią.
+                if self.resizeAgain, self.resizing?.box === r.box { self.resizeStep(s) }
+            } }
+        }
+    }
+
+    private func finishResize(_ s: DragStart) {
+        if busyOps > 0 { dropResize(s) } else if beginResize(s) { endResize() }
+    }
+
+    /// Monitor właśnie się przełącza: ramki sprzed zmiany są nieważne, więc porzucamy przeciągnięcie bez ruszania okien.
+    private func dropResize(_ s: DragStart) {
+        if let r = resizing, r.grip == s.grip, !r.ending { endedGrip = s.grip; resizing = nil }
+    }
+
+    /// Ruszamy tylko okna, które nadal są na tym monitorze, a po puszczeniu myszy nie to, które użytkownik już znowu chwycił.
+    private nonisolated static func allow(_ z: EdgeResizer, _ display: CGRect, released: Bool) -> [(id: UInt32, frame: CGRect, pid: pid_t)] {
+        z.allowed = { [unowned z] in
+            let held = released && CGEventSource.buttonState(.combinedSessionState, button: .left) ? CGEvent(source: nil)?.location : nil
+            return Set(TileScreen.windows().filter { w in
+                (display.contains(CGPoint(x: w.frame.midX, y: w.frame.midY)) || z.holds(w.id, w.frame))
+                    && held.map { !w.frame.insetBy(dx: -8, dy: -8).contains($0) } ?? true
+            }.map(\.id))
+        }
+        return TileScreen.windows()
+    }
+
+    /// `released` = mysz już puszczona; false = ⌥ w trakcie ciągnięcia.
+    private func endResize(cancel: Bool = false, released: Bool = true) {
+        guard let r = resizing, !r.ending else { return }
+        resizing?.ending = true
+        endedGrip = r.grip
+        let snapper = snapper
+        tile(r.display) { t, _, frame, area in
+            guard let z = r.box.resizer, frame == r.box.frame, area == r.box.area,
+                  let now = Self.allow(z, frame, released: released).first(where: { $0.id == r.id }) else { return }
+            if cancel { z.cancel(); return }
+            guard let f = z.end(now.frame) else { return }
+            t.adopt(f.filter { r.box.tiler.contains($0.key) }, stood: z.stood); snapper.adopt(f, stood: z.stood)
+        }
+        tileQueue.async { [weak self] in
+            let stood = r.box.resizer?.stood ?? [:]
+            DispatchQueue.main.async { MainActor.assumeIsolated {
+                guard let self else { return }
+                self.resizing = nil
+                // Nowe chwycenie zaczyna się od ramek po tym, jak poprzednie się skończyło.
+                if var d = self.dragStart {
+                    d.windows = d.windows.map { ($0.id, stood[$0.id] ?? $0.frame, $0.pid) }
+                    self.dragStart = d
+                }
+            } }
+        }
     }
 
     // MARK: ruchy pojedynczym oknem
@@ -668,7 +839,8 @@ final class AppModel: ObservableObject {
 
     /// Okno ciągnięte przy krawędzi ekranu: podgląd miejsca, w którym stanie.
     private func dragged() {
-        guard config.snapDrag, busyOps == 0, let start = dragStart, let p = CGEvent(source: nil)?.location else { return }
+        if let start = dragStart { resizeStep(start) }
+        guard resizing == nil, config.snapDrag, busyOps == 0, let start = dragStart, let p = CGEvent(source: nil)?.location else { return }
         let screens = snapScreens()
         var new: (action: SnapAction, screen: String)?
         if let i = screens.firstIndex(where: { $0.frame.contains(p) }), !NSEvent.modifierFlags.contains(.option),
@@ -895,6 +1067,12 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
+            Section {
+                Picker(selection: Binding(get: { model.language }, set: { model.setLanguage($0) })) {
+                    Text(L("Jak w systemie")).tag(String?.none)
+                    ForEach(AppLanguage.names, id: \.0) { Text(verbatim: $0.1).tag(String?.some($0.0)) }
+                } label: { Label(L("Język"), systemImage: "globe") }
+            }
             Section(L("Monitory i aliasy")) {
                 ForEach(model.rows, id: \.uuid) { row in
                     TextField(row.systemName.isEmpty ? row.name : row.systemName, text: aliasBinding(row.uuid))
@@ -988,6 +1166,7 @@ struct SettingsView: View {
         .formStyle(.grouped)
         .frame(minWidth: 560, minHeight: 560)
         .onAppear { if !loaded { draft = model.config; base = model.config; loaded = true } }
+        .onChange(of: model.language) { error = "" }   // gotowy tekst w poprzednim języku
         .onChange(of: model.config.monitorInputs) { _, new in
             // Wejście odczytane w tle przy otwartym oknie: uzupełnij szkic, żeby "Zapisz" go nie skasował.
             for (u, i) in new where draft.inputs(for: u).mac == nil {
@@ -1039,16 +1218,16 @@ struct DismenaApp: App {
         .menuBarExtraStyle(.window)
 
         Window(L("Ustawienia dismena"), id: "ustawienia") {
-            SettingsView(model: model)
+            SettingsView(model: model).navigationTitle(L("Ustawienia dismena"))   // tytuł sceny nie zmienia się po zmianie języka
         }
         .windowResizability(.contentSize)
 
         Window(L("Informacje o monitorach"), id: "informacje") {
-            InfoView(model: model)
+            InfoView(model: model).navigationTitle(L("Informacje o monitorach"))
         }
 
         Window(L("O dismena"), id: "oprogramie") {
-            AboutView()
+            AboutView().id(model.language).navigationTitle(L("O dismena"))
         }
         .windowResizability(.contentSize)
     }

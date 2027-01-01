@@ -23,6 +23,17 @@ struct PermissionView: View {
     }
 }
 
+/// Treść okna zgody; obserwuje model, więc przycisk zmienia język razem z resztą.
+private struct PermissionWindow: View {
+    @ObservedObject var model: AppModel
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            PermissionView(model: model)
+            Button(L("Zakończ")) { NSApplication.shared.terminate(nil) }
+        }.padding(20).frame(width: 400)
+    }
+}
+
 @MainActor
 enum PermissionGate {
     private static var window: NSWindow?
@@ -34,10 +45,7 @@ enum PermissionGate {
         let w = NSWindow(contentRect: .zero, styleMask: [.titled], backing: .buffered, defer: false)
         w.title = "dismena"
         w.isReleasedWhenClosed = false
-        w.contentViewController = NSHostingController(rootView: VStack(alignment: .leading, spacing: 14) {
-            PermissionView(model: model)
-            Button(L("Zakończ")) { NSApplication.shared.terminate(nil) }
-        }.padding(20).frame(width: 400))
+        w.contentViewController = NSHostingController(rootView: PermissionWindow(model: model))
         window = w
         w.center()
         NSApp.activate(ignoringOtherApps: true)

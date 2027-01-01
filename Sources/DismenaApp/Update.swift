@@ -22,6 +22,8 @@ final class Updater: ObservableObject {
     /// false = trwa odłączanie albo podłączanie monitora; wtedy programu nie restartujemy.
     var canRestart: () -> Bool = { true }
     private var timer: Timer?
+    /// Nowa wersja jest już na dysku i czeka na ponowne uruchomienie.
+    private var installed = false
     private let log = Logger(subsystem: "at.gmerek.dismena", category: "update")
 
     struct Fail: LocalizedError {
@@ -36,6 +38,10 @@ final class Updater: ObservableObject {
             MainActor.assumeIsolated { Updater.shared.scheduled() }
         }
     }
+
+    /// Gotowe teksty są w poprzednim języku; informacja o potrzebnym restarcie musi zostać.
+    func languageChanged() { status = installed ? Self.restartNeeded : "" }
+    private static var restartNeeded: String { L("Zaktualizowano. Uruchom program ponownie po zakończeniu przełączania monitora.") }
 
     private func scheduled() { if auto { check() } }
 
@@ -123,7 +129,7 @@ final class Updater: ObservableObject {
         // a decyzja o zamknięciu zapada synchronicznie, bez await między sprawdzeniem a terminate.
         _ = await RestartGate.waitUntilIdle(timeout: 120, isIdle: { canRestart() })
         guard canRestart() else {
-            status = L("Zaktualizowano. Uruchom program ponownie po zakończeniu przełączania monitora.")
+            installed = true; status = Self.restartNeeded
             log.info("aktualizacja zainstalowana, restart odłożony: trwa operacja na monitorze")
             return
         }

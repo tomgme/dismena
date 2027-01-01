@@ -6,7 +6,7 @@
 set -eu
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="${1:-$ROOT/build/out}"
-VERSION="0.9.4"
+VERSION="0.10.0"
 cd "$ROOT"
 swift build -c release
 BIN="$(swift build -c release --show-bin-path)"
