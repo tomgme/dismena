@@ -36,7 +36,7 @@ Disconnect a monitor from your Mac without unplugging the cable. One click in th
 
 Pressing ⌃⌥ ← or ⌃⌥ → again moves the window to the neighboring display. Every shortcut can be changed or turned off in Settings, where you will also find fourths, sixths and eighths. While Rectangle, Magnet, BetterSnapTool or Moom is running, dismena leaves window shortcuts and snapping to it.
 
-macOS has its own tiling at the screen edge. If the two get in each other's way, turn one off: in System Settings > Desktop & Dock, or in dismena's Settings.
+macOS has its own tiling. When it is on, it takes over in the corners: the window fills a quarter without dismena's gap. Use ⌃⌥ U I J K to place it in a corner with the gap, or turn tiling off in System Settings > Desktop & Dock.
 
 ## Requirements
 
