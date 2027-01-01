@@ -20,12 +20,13 @@ public enum KeyCodes {
     public static func label(_ code: UInt32) -> String {
         if code == 49 { return L("Spacja") }
         if let s = special[code] { return s }
+        guard let key = UInt16(exactly: code) else { return "#\(code)" }   // ręcznie wpisany w config.json
         if let src = TISCopyCurrentKeyboardLayoutInputSource()?.takeRetainedValue(),
            let raw = TISGetInputSourceProperty(src, kTISPropertyUnicodeKeyLayoutData) {
             let data = Unmanaged<CFData>.fromOpaque(raw).takeUnretainedValue() as Data
             var dead: UInt32 = 0, n = 0, buf = [UniChar](repeating: 0, count: 4)
             let st = data.withUnsafeBytes { b in
-                UCKeyTranslate(b.bindMemory(to: UCKeyboardLayout.self).baseAddress!, UInt16(code), UInt16(kUCKeyActionDisplay), 0,
+                UCKeyTranslate(b.bindMemory(to: UCKeyboardLayout.self).baseAddress!, key, UInt16(kUCKeyActionDisplay), 0,
                                UInt32(LMGetKbdType()), OptionBits(kUCKeyTranslateNoDeadKeysMask), &dead, buf.count, &n, &buf)
             }
             let s = String(utf16CodeUnits: buf, count: n)

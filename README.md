@@ -16,8 +16,8 @@ Disconnect a monitor from your Mac without unplugging the cable. One click in th
 - Blue light reduction per display
 - Display arrangement and window positions restored after reconnecting
 - Place the front window with a shortcut or a panel button: halves, corners, thirds, full screen, center, next display
-- Snap a dragged window to an edge or corner, with a preview; hold ⌥ to leave it where you drop it
-- Arrange all windows on a monitor's current desktop (up to 10): equal, or two large and the rest smaller, on demand or automatically
+- Snap a dragged window to an edge or corner, with a preview; hold ⌥ to leave it where you drop it. On a desktop arranged automatically, dragging swaps windows instead
+- Arrange up to 10 standard, resizable windows on a monitor's current desktop: equal, or two large and the rest smaller, on demand or automatically
 
 ## Window shortcuts
 
@@ -42,7 +42,7 @@ macOS has its own tiling at the screen edge. If the two get in each other's way,
 
 macOS 14 or later on Apple Silicon. Intel Macs are not supported. Brightness, volume and input switching need a monitor with DDC/CI, and some docks and adapters do not pass it through.
 
-Accessibility permission is required since 0.9.1. dismena asks for it on first launch and uses it to place and restore windows, to notice that you are dragging one, and to handle the brightness and volume keys. In macOS 27 the screen is called System & App Protection Override. Without the permission you can only reconnect a disconnected display and use the monitor shortcuts.
+Accessibility permission is required since 0.9.1. dismena asks for it on first launch and uses it to place and restore windows, to notice that you are dragging one, and to handle the brightness and volume keys. In macOS 27 the screen is called System & App Protection Override. Without the permission the panel only lets you reconnect a disconnected display and switch the picture back to the Mac. The monitor shortcuts work too.
 
 dismena uses private macOS functions to disconnect displays and talk to monitors, so a macOS update can break them. Changes last for the current session: after a restart macOS sees all displays again.
 
@@ -52,10 +52,11 @@ A signed and notarized build: [dismena.gmerek.at](https://dismena.gmerek.at)
 
 ## Changes since 0.7.0
 
-- 0.8.0: arrange all windows on a chosen monitor and desktop; drag a window onto another field to swap the two
-- 0.9.0: place a single window with a shortcut, a panel button or by dragging it to an edge; adjustable gap between windows (6 px by default)
+- 0.8.0: arrange up to 10 windows on a chosen monitor and desktop; drag a window onto another field to swap the two
+- 0.9.0: place a single window with a shortcut, a panel button or by dragging it to an edge; adjustable gap between windows (6 points by default)
 - 0.9.1: the Accessibility permission is the first step after launch
 - 0.9.2: the panel fits again, its left edge was cut off in 0.9.0 and 0.9.1
+- 0.9.3: a monitor left on the second computer can be switched back to the Mac before the permission is granted; windows no longer jump when a monitor disappears
 
 ## Build
 
@@ -66,7 +67,7 @@ build/make-app.sh
 
 The app lands in `build/out/dismena.app` with an ad-hoc signature. Set `DISMENA_SIGN` to the name of your certificate to sign it properly; macOS ties the Accessibility permission to the signature.
 
-If you distribute a fork, change the bundle identifier, the update feed and the team ID in `Sources/DismenaApp/Update.swift`. Otherwise your build will offer updates from dismena.gmerek.at.
+If you distribute a fork, change the bundle identifier, the update feed and the team ID in `Sources/DismenaApp/Update.swift`, and the identifiers in `build/make-app.sh`. Otherwise your build will offer updates from dismena.gmerek.at.
 
 Code comments are in Polish.
 

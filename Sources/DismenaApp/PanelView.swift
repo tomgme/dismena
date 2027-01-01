@@ -26,6 +26,10 @@ struct PanelView: View {
                 ForEach(model.rows.filter { !$0.active }, id: \.uuid) { row in
                     Button(L("Podłącz \(str(row.name))")) { model.setEnabled(row, true) }
                 }
+                // Samo podłączenie nie zmienia wejścia: monitor pokazywałby dalej drugi komputer.
+                ForEach(model.config.returnPresets(rows: model.rows), id: \.name) { p in
+                    Button(model.config.title(p, rows: model.rows)) { model.run(preset: p.name) }
+                }
             }
             if !model.message.isEmpty {
                 Text(model.message).font(.callout).foregroundStyle(.secondary)

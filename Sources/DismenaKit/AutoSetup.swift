@@ -126,6 +126,11 @@ extension DismenaConfig {
         }
     }
 
+    /// Powrót obrazu na Maca dla monitorów ze znanym wejściem Maca. Panel pokazuje to także bez zgody Dostępność.
+    public func returnPresets(rows: [DisplayRow]) -> [Preset] {
+        rows.filter { !$0.isBuiltin && inputs(for: $0.uuid).mac != nil }.map { AutoPreset.toMac.preset(uuid: $0.uuid) }
+    }
+
     /// Wejścia monitora; wspólne `inputs` to zapis ze starszych wersji.
     public func inputs(for uuid: String) -> MonitorInputs {
         let own = monitorInputs[uuid.uppercased()]

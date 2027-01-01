@@ -218,6 +218,15 @@ public enum TileScreen {
         return CGRect(x: v.minX, y: main.frame.maxY - v.maxY, width: v.width, height: v.height)
     }
 
+    /// Czy monitory z `frames` są nadal aktywne i stoją tak samo. Zadanie z kolejki sprawdza to tuż przed ruszeniem okna.
+    public static func unchanged(_ frames: [CGRect]) -> Bool {
+        var ids = [CGDirectDisplayID](repeating: 0, count: 32), n: UInt32 = 0
+        guard CGGetActiveDisplayList(32, &ids, &n) == .success else { return false }
+        return sameLayout(ids.prefix(Int(n)).map(CGDisplayBounds), frames)
+    }
+
+    static func sameLayout(_ active: [CGRect], _ frames: [CGRect]) -> Bool { frames.allSatisfy(active.contains) }
+
     private typealias ConnectionFn = @convention(c) () -> Int32
     private typealias SpacesFn = @convention(c) (Int32) -> Unmanaged<CFArray>?
 

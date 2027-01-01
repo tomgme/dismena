@@ -131,6 +131,13 @@ final class SnapTests: XCTestCase {
         XCTAssertTrue(old.snapKeysOn && old.snapDrag); XCTAssertEqual(old.windowGap, 6)
     }
 
+    func testBadKeyCodeAndMovedScreens() {
+        XCTAssertEqual(KeyCombo(65536).symbols, "⌃⌥#65536")
+        let a = CGRect(x: 0, y: 0, width: 100, height: 100), b = a.offsetBy(dx: 100, dy: 0)
+        XCTAssertTrue(TileScreen.sameLayout([a, b], [b, a]))
+        XCTAssertFalse(TileScreen.sameLayout([a], [a, b])); XCTAssertTrue(TileScreen.sameLayout([a, b], [a])); XCTAssertFalse(TileScreen.sameLayout([a, b], [a, b.offsetBy(dx: 1, dy: 0)]))
+    }
+
     func testMergeKeepsOtherShortcutAndDisabledOne() throws {
         let base = DismenaConfig.default
         var mine = base, disk = base

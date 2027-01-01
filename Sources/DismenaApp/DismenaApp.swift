@@ -599,7 +599,7 @@ final class AppModel: ObservableObject {
                     let s = self.snapper, api = self.snapAPI
                     self.tileQueue.async {
                         // Okno z układu wróciło na pole siatki, więc nie stoi już tam, gdzie je puszczono: zostaje.
-                        guard api.isTrusted, let cur = api.window(pid: w.pid, id: w.id), cur.frame.origin == now.frame.origin else { return }
+                        guard TileScreen.unchanged(screens.map(\.frame)), api.isTrusted, let cur = api.window(pid: w.pid, id: w.id), cur.frame.origin == now.frame.origin else { return }
                         s.release(cur, from: w.frame, at: p, screens: screens)
                     }
                 }
@@ -650,7 +650,8 @@ final class AppModel: ObservableObject {
         let at = on.map { u in screens.firstIndex { $0.uuid == u } }
         if case .some(.none) = at { return }   // monitor zniknął w trakcie przeciągania
         tileQueue.async {
-            guard let w = api.window(pid: pid, id: id) else { return }
+            // Monitor mógł zniknąć albo zmienić tryb, zanim przyszła kolej.
+            guard TileScreen.unchanged(screens.map(\.frame)), let w = api.window(pid: pid, id: id) else { return }
             var result: String?
             do { try s.perform(action, w, screens: screens, on: at ?? nil, original: original, gap: gap) { api.window(pid: pid, id: id) } }
             catch { result = "\(error)" }

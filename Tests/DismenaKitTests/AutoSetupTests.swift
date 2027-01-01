@@ -28,6 +28,15 @@ final class AutoSetupTests: XCTestCase {
         XCTAssertTrue(c.quickPresets(rows: [builtin, eizo]).isEmpty)   // Dell odpięty = jego akcji nie ma
     }
 
+    /// Bez zgody Dostępność panel ma tylko te akcje: także dla odłączonego monitora, a bez znanego wejścia Maca żadnej.
+    func testReturnToMacNeedsOnlyKnownMacInput() {
+        var c = DismenaConfig.default, off = dell
+        off.active = false
+        c.monitorInputs[dell.uuid] = MonitorInputs(mac: 15); c.monitorInputs[eizo.uuid] = MonitorInputs(pc: 17)
+        XCTAssertEqual(c.returnPresets(rows: [builtin, off, eizo]), [AutoPreset.toMac.preset(uuid: dell.uuid)])
+        XCTAssertEqual(c.returnPresets(rows: [dell]).count, 1)
+    }
+
     func testLearnsMacInputPerMonitor() {
         var c = DismenaConfig.default
         XCTAssertEqual(c.needsMacInput(rows: [builtin, dell, eizo]), [dell.uuid, eizo.uuid])
