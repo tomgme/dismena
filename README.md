@@ -2,7 +2,7 @@
 
 <img src="assets/icon/C.png" width="96" alt="dismena icon">
 
-Disconnect a monitor from your Mac without unplugging the cable. One click in the menu bar and macOS stops seeing the display, another click brings it back with the same arrangement. It also arranges windows: with shortcuts, by dragging them to a screen edge, or automatically. No account, no analytics. The app only goes online to check for its own updates. The interface is available in English, German and Polish.
+Disconnect a monitor from your Mac without unplugging the cable. One click in the menu bar and macOS stops seeing the display, another click brings it back with the same arrangement. It also arranges windows: with shortcuts, by dragging them to a screen edge, or automatically. No account, no analytics. The app only goes online to check for and download its own updates. The interface is available in English, German and Polish.
 
 <img src="docs/panel.png" width="350" alt="dismena panel with a card for each monitor and window placement buttons">
 
@@ -15,7 +15,7 @@ Disconnect a monitor from your Mac without unplugging the cable. One click in th
 - Resolution and refresh rate menu; an unconfirmed mode reverts after 15 seconds
 - Blue light reduction per display
 - Display arrangement and window positions restored after reconnecting
-- Place the front window with a shortcut or a panel button: halves, corners, thirds, full screen, center, next display
+- Place the front window with a shortcut or a panel button: halves, corners, thirds, maximize, center, next display
 - Snap a dragged window to an edge or corner, with a preview; hold ⌥ to leave it where you drop it. On a desktop arranged automatically, dragging swaps windows instead
 - Arrange up to 10 standard, resizable windows on a monitor's current desktop: equal, or two large and the rest smaller, on demand or automatically
 
@@ -27,7 +27,7 @@ Disconnect a monitor from your Mac without unplugging the cable. One click in th
 | Corners | ⌃⌥ U I J K |
 | Thirds | ⌃⌥ D F G |
 | Two thirds | ⌃⌥ E R T |
-| Full screen | ⌃⌥ ↩ |
+| Maximize | ⌃⌥ ↩ |
 | Maximum height | ⌃⌥⇧ ↑ |
 | Larger, smaller | ⌃⌥ = and ⌃⌥ - |
 | Center | ⌃⌥ C |
@@ -42,7 +42,7 @@ macOS has its own tiling at the screen edge. If the two get in each other's way,
 
 macOS 14 or later on Apple Silicon. Intel Macs are not supported. Brightness, volume and input switching need a monitor with DDC/CI, and some docks and adapters do not pass it through.
 
-Accessibility permission is required since 0.9.1. dismena asks for it on first launch and uses it to place and restore windows, to notice that you are dragging one, and to handle the brightness and volume keys. In macOS 27 the screen is called System & App Protection Override. Without the permission the panel only lets you reconnect a disconnected display and switch the picture back to the Mac. The monitor shortcuts work too.
+Accessibility permission is required since 0.9.1. dismena asks for it on first launch and uses it to place and restore windows, to notice that you are dragging one, and to handle the brightness and volume keys. In macOS 27 the screen is called System & App Protection Override. Without the permission the panel only lets you reconnect a disconnected display and, if the Mac's input is known, switch the picture back to the Mac. The monitor shortcuts work too.
 
 dismena uses private macOS functions to disconnect displays and talk to monitors, so a macOS update can break them. Changes last for the current session: after a restart macOS sees all displays again.
 
@@ -56,7 +56,7 @@ A signed and notarized build: [dismena.gmerek.at](https://dismena.gmerek.at)
 - 0.9.0: place a single window with a shortcut, a panel button or by dragging it to an edge; adjustable gap between windows (6 points by default)
 - 0.9.1: the Accessibility permission is the first step after launch
 - 0.9.2: the panel fits again, its left edge was cut off in 0.9.0 and 0.9.1
-- 0.9.3: a monitor left on the second computer can be switched back to the Mac before the permission is granted; windows no longer jump when a monitor disappears
+- 0.9.3: a monitor left on the second computer can be switched back to the Mac before the permission is granted, if the Mac's input is known; placing a single window is skipped if the display arrangement changed just before it; turning off automatic updates also stops background checks
 
 ## Build
 

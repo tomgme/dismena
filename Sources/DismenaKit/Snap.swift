@@ -217,7 +217,10 @@ public final class WindowSnapper {
     private struct State { var action: SnapAction; var frame: CGRect; var original: CGRect }
     private let api: WindowAPI
     private var states: [UInt32: State] = [:]
-    public init(api: WindowAPI) { self.api = api }
+    private let unchanged: ([SnapScreen]) -> Bool
+    private struct ScreensChanged: Error {}
+    /// `unchanged` sprawdza tuż przed każdym zapisem ramki, czy monitory są nadal te same i stoją tak samo.
+    public init(api: WindowAPI, unchanged: @escaping ([SnapScreen]) -> Bool = { _ in true }) { self.api = api; self.unchanged = unchanged }
 
     /// `screens` od lewej do prawej, `on` = numer ekranu wybrany przeciągnięciem (nil = ekran, na którym jest okno).
     /// `original` = ramka sprzed przeciągnięcia. `reread` czyta to samo okno od nowa: program może nie przyjąć całej zmiany.
@@ -261,17 +264,19 @@ public final class WindowSnapper {
         }
         var final = fit(w)
         do {
-            try move(w, final)
+            try move(w, final, screens)
             // Przy przejściu na mniejszy ekran macOS potrafi przyciąć okno, zanim dojedzie: wtedy drugi raz.
-            if let a = reread(), !Self.close(a.frame, final) { try move(a, fit(a)) }
+            if let a = reread(), !Self.close(a.frame, final) { try move(a, fit(a), screens) }
+        } catch is ScreensChanged {
+            return false
         } catch {
-            if let a = reread() { try? move(a, cur) }
+            if let a = reread() { try? move(a, cur, screens) }
             throw error
         }
         if let a = reread() {
             // Program z większym rozmiarem minimalnym zostaje cały na ekranie.
             final = Self.inside(a.frame, screens[at].area)
-            if final.origin != a.frame.origin { try move(a, final) }
+            if final.origin != a.frame.origin { do { try move(a, final, screens) } catch is ScreensChanged { return false } }
         }
         if let id = w.windowID {
             states[id] = action == .restore ? nil : State(action: act, frame: final, original: placed?.original ?? original ?? cur)
@@ -288,10 +293,11 @@ public final class WindowSnapper {
         guard let i = screens.firstIndex(where: { $0.frame.contains(p) }) else { return false }
         let share = min(max((p.x - w.frame.minX) / w.frame.width, 0), 1)
         let f = CGRect(x: (p.x - share * s.original.width).rounded(), y: w.frame.minY, width: s.original.width, height: s.original.height)
-        return (try? move(w, Self.inside(f, screens[i].area))) != nil
+        return (try? move(w, Self.inside(f, screens[i].area), screens)) != nil
     }
 
-    private func move(_ w: WindowInfo, _ f: CGRect) throws {
+    private func move(_ w: WindowInfo, _ f: CGRect, _ screens: [SnapScreen]) throws {
+        guard unchanged(screens) else { throw ScreensChanged() }
         try api.move(w, x: Int(f.minX), y: Int(f.minY), width: Int(f.width), height: Int(f.height))
     }
 

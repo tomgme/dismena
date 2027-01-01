@@ -218,14 +218,16 @@ public enum TileScreen {
         return CGRect(x: v.minX, y: main.frame.maxY - v.maxY, width: v.width, height: v.height)
     }
 
-    /// Czy monitory z `frames` są nadal aktywne i stoją tak samo. Zadanie z kolejki sprawdza to tuż przed ruszeniem okna.
-    public static func unchanged(_ frames: [CGRect]) -> Bool {
+    /// Czy te same monitory są nadal aktywne i stoją tak samo. Sprawdzane tuż przed ruszeniem okna.
+    public static func unchanged(_ screens: [SnapScreen]) -> Bool {
         var ids = [CGDirectDisplayID](repeating: 0, count: 32), n: UInt32 = 0
         guard CGGetActiveDisplayList(32, &ids, &n) == .success else { return false }
-        return sameLayout(ids.prefix(Int(n)).map(CGDisplayBounds), frames)
+        return sameLayout(ids.prefix(Int(n)).map { (CGDisplayAPI.uuid(of: $0), CGDisplayBounds($0)) }, screens)
     }
 
-    static func sameLayout(_ active: [CGRect], _ frames: [CGRect]) -> Bool { frames.allSatisfy(active.contains) }
+    static func sameLayout(_ active: [(uuid: String, frame: CGRect)], _ screens: [SnapScreen]) -> Bool {
+        screens.allSatisfy { s in active.contains { $0.uuid == s.uuid && $0.frame == s.frame } }
+    }
 
     private typealias ConnectionFn = @convention(c) () -> Int32
     private typealias SpacesFn = @convention(c) (Int32) -> Unmanaged<CFArray>?

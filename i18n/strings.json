@@ -1207,9 +1207,9 @@
   "de": "Seiten = Hälfte, Ecken = Viertel, oben = ganzer Bildschirm, unten = Drittel. Vor dem Loslassen siehst du eine Vorschau. Mit ⌥ bleibt das Fenster, wo du es loslässt. Auf einem automatisch angeordneten Schreibtisch tauscht Ziehen die Fenster.",
   "en": "Sides = half, corners = quarter, top = full screen, bottom = thirds. A preview shows before you let go. With ⌥ the window stays where you drop it. On an automatically arranged desktop, dragging swaps windows."
  },
- "Odstęp między oknami: %@ px": {
-  "de": "Abstand zwischen Fenstern: %@ px",
-  "en": "Gap between windows: %@ px"
+ "Odstęp między oknami: %@ pt": {
+  "de": "Abstand zwischen Fenstern: %@ pt",
+  "en": "Gap between windows: %@ pt"
  },
  "Skróty do ustawiania okna": {
   "de": "Kurzbefehle zum Anordnen des Fensters",

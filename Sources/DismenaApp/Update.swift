@@ -29,13 +29,15 @@ final class Updater: ObservableObject {
         init(_ s: String) { errorDescription = s }
     }
 
-    /// 10 s po starcie, potem co 12 h.
+    /// 10 s po starcie, potem co 12 h. Przy wyłączonych automatycznych aktualizacjach bez łączenia z siecią.
     func start() {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 10) { MainActor.assumeIsolated { Updater.shared.check() } }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 10) { MainActor.assumeIsolated { Updater.shared.scheduled() } }
         timer = Timer.scheduledTimer(withTimeInterval: 12 * 3600, repeats: true) { _ in
-            MainActor.assumeIsolated { Updater.shared.check() }
+            MainActor.assumeIsolated { Updater.shared.scheduled() }
         }
     }
+
+    private func scheduled() { if auto { check() } }
 
     func check(manual: Bool = false) {
         guard !busy else { return }

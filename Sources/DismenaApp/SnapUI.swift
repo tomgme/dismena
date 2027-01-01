@@ -173,7 +173,7 @@ struct SnapSettings: View {
         Section(L("Okna")) {
             Toggle(L("Przyciągaj przeciągane okno do krawędzi i rogów"), isOn: $draft.snapDrag)
                 .help(L("Boki = połowa, rogi = ćwiartka, góra = cały ekran, dół = trzecie. Przed puszczeniem widać podgląd. Z klawiszem ⌥ okno zostaje tam, gdzie je puścisz. Na biurku układanym automatycznie przeciąganie zamienia okna miejscami."))
-            Stepper(L("Odstęp między oknami: \(str(draft.windowGap)) px"), value: $draft.windowGap, in: 0...40, step: 2)
+            Stepper(L("Odstęp między oknami: \(str(draft.windowGap)) pt"), value: $draft.windowGap, in: 0...40, step: 2)
             Toggle(L("Skróty do ustawiania okna"), isOn: $draft.snapKeysOn)
             if draft.snapKeysOn {
                 DisclosureGroup(L("Lista skrótów")) {

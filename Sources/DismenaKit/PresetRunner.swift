@@ -141,6 +141,11 @@ public final class PresetRunner {
         guard let p = config.preset(named: name) else {
             throw DismenaError.badConfig(L("nieznany preset: \(str(name))"))
         }
+        try run(p)
+    }
+
+    /// Dokładnie ta akcja, bez szukania po nazwie (własny preset w pliku może mieć nazwę akcji generowanej).
+    public func run(_ p: Preset) throws {
         // Cały preset pod jedną blokadą: kontrola bezpiecznika, DDC i off są niepodzielne
         // względem innych presetów i procesów. Symulacja sekwencji przed pierwszym krokiem.
         // Błąd dowolnego kroku (np. "on" monitora fizycznie odłączonego) przerywa preset i cofa

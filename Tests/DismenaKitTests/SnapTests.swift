@@ -35,6 +35,13 @@ final class SnapTests: XCTestCase {
         try DismenaConfig.default.validate()
     }
 
+    func testNothingMovesWhenScreensChange() throws {
+        let (m, _) = make()
+        let s = WindowSnapper(api: m) { _ in false }
+        XCTAssertFalse(try s.perform(.leftHalf, m.listWindows()[0], screens: screens, gap: 6) { m.listWindows().first })
+        XCTAssertEqual(m.moves.count, 0)
+    }
+
     func testRestoreAfterSeveralMoves() throws {
         let (m, s) = make()
         try run(.leftHalf, m, s); try run(.maximize, m, s); try run(.larger, m, s)
@@ -134,8 +141,12 @@ final class SnapTests: XCTestCase {
     func testBadKeyCodeAndMovedScreens() {
         XCTAssertEqual(KeyCombo(65536).symbols, "⌃⌥#65536")
         let a = CGRect(x: 0, y: 0, width: 100, height: 100), b = a.offsetBy(dx: 100, dy: 0)
-        XCTAssertTrue(TileScreen.sameLayout([a, b], [b, a]))
-        XCTAssertFalse(TileScreen.sameLayout([a], [a, b])); XCTAssertTrue(TileScreen.sameLayout([a, b], [a])); XCTAssertFalse(TileScreen.sameLayout([a, b], [a, b.offsetBy(dx: 1, dy: 0)]))
+        func s(_ u: String, _ f: CGRect) -> SnapScreen { SnapScreen(uuid: u, frame: f, area: f) }
+        XCTAssertTrue(TileScreen.sameLayout([("A", a), ("B", b)], [s("B", b), s("A", a)]))
+        XCTAssertTrue(TileScreen.sameLayout([("A", a), ("B", b)], [s("A", a)]))
+        XCTAssertFalse(TileScreen.sameLayout([("A", a)], [s("A", a), s("B", b)]))
+        XCTAssertFalse(TileScreen.sameLayout([("A", a), ("B", b)], [s("B", b.offsetBy(dx: 1, dy: 0))]))
+        XCTAssertFalse(TileScreen.sameLayout([("C", a)], [s("A", a)]))   // inny monitor w tym samym miejscu
     }
 
     func testMergeKeepsOtherShortcutAndDisabledOne() throws {

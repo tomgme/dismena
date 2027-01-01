@@ -51,7 +51,7 @@ final class AppModel: ObservableObject {
     private var dragStart: (point: CGPoint, windows: [(id: UInt32, frame: CGRect, pid: pid_t)])?
     // Ruchy pojedynczym oknem; `snapper` i `snapAPI` tylko na `tileQueue`
     private let snapAPI = AXWindowAPI()
-    private lazy var snapper = WindowSnapper(api: snapAPI)
+    private lazy var snapper = WindowSnapper(api: snapAPI, unchanged: TileScreen.unchanged)
     private lazy var preview = SnapPreview()
     private var snapperWatch: NSKeyValueObservation?
     /// Skróty okien oddane programowi Rectangle.
@@ -441,9 +441,13 @@ final class AppModel: ObservableObject {
 
     func run(preset: String) {
         guard let p = config.preset(named: preset) else { message = L("nieznana akcja: \(str(preset))"); return }
+        run(p)
+    }
+
+    func run(_ p: Preset) {
         if let why = config.unavailableReason(p) { message = why; return }
         let r = runner
-        perform(config.title(p, rows: rows)) { try r.run(preset: preset) }
+        perform(config.title(p, rows: rows)) { try r.run(p) }
     }
 
     func setLaunchAtLogin(_ on: Bool) {
@@ -599,7 +603,7 @@ final class AppModel: ObservableObject {
                     let s = self.snapper, api = self.snapAPI
                     self.tileQueue.async {
                         // Okno z układu wróciło na pole siatki, więc nie stoi już tam, gdzie je puszczono: zostaje.
-                        guard TileScreen.unchanged(screens.map(\.frame)), api.isTrusted, let cur = api.window(pid: w.pid, id: w.id), cur.frame.origin == now.frame.origin else { return }
+                        guard api.isTrusted, let cur = api.window(pid: w.pid, id: w.id), cur.frame.origin == now.frame.origin else { return }
                         s.release(cur, from: w.frame, at: p, screens: screens)
                     }
                 }
@@ -650,8 +654,7 @@ final class AppModel: ObservableObject {
         let at = on.map { u in screens.firstIndex { $0.uuid == u } }
         if case .some(.none) = at { return }   // monitor zniknął w trakcie przeciągania
         tileQueue.async {
-            // Monitor mógł zniknąć albo zmienić tryb, zanim przyszła kolej.
-            guard TileScreen.unchanged(screens.map(\.frame)), let w = api.window(pid: pid, id: id) else { return }
+            guard let w = api.window(pid: pid, id: id) else { return }
             var result: String?
             do { try s.perform(action, w, screens: screens, on: at ?? nil, original: original, gap: gap) { api.window(pid: pid, id: id) } }
             catch { result = "\(error)" }

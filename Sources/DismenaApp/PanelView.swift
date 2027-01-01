@@ -28,7 +28,7 @@ struct PanelView: View {
                 }
                 // Samo podłączenie nie zmienia wejścia: monitor pokazywałby dalej drugi komputer.
                 ForEach(model.config.returnPresets(rows: model.rows), id: \.name) { p in
-                    Button(model.config.title(p, rows: model.rows)) { model.run(preset: p.name) }
+                    Button(model.config.title(p, rows: model.rows)) { model.run(p) }
                 }
             }
             if !model.message.isEmpty {
