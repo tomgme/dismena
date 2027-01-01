@@ -14,7 +14,7 @@ Disconnect a monitor from your Mac without unplugging the cable. One click in th
 - Switch a monitor to a second computer and back, with your own shortcuts
 - Resolution and refresh rate menu; an unconfirmed mode reverts after 15 seconds
 - Blue light reduction per display
-- Display arrangement restored after reconnecting; after disconnecting in dismena, windows it recognizes return to their places
+- Display arrangement restored after reconnecting. When you disconnect and reconnect a display in dismena, it also tries to restore window positions, if that option is on and the Accessibility permission is granted
 - Place the front window with a shortcut or a panel button: halves, corners, thirds, maximize, center, next display
 - Snap a dragged window to an edge or corner, with a preview; hold ⌥ to leave it where you drop it. On a desktop arranged automatically, dragging swaps windows instead
 - Arrange up to 10 standard, resizable windows on a monitor's current desktop: equal, or two large and the rest smaller, on demand or automatically
