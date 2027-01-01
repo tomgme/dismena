@@ -57,7 +57,7 @@ final class AppModel: ObservableObject {
     private var seenWindows: Set<UInt32> = []
     private var hotTicks = 0, tickCount = 0
     /// `grip` = numer chwycenia, żeby zaległy koniec poprzedniego przeciągnięcia nie trafił w następne.
-    private typealias DragStart = (point: CGPoint, windows: [(id: UInt32, frame: CGRect, pid: pid_t)], grip: Int)
+    private typealias DragStart = (point: CGPoint, cursor: CGPoint, windows: [(id: UInt32, frame: CGRect, pid: pid_t)], grip: Int)
     private var dragStart: DragStart?
     private var gripCount = 0, endedGrip = 0
     // Ruchy pojedynczym oknem; `snapper` i `snapAPI` tylko na `tileQueue`
@@ -564,13 +564,14 @@ final class AppModel: ObservableObject {
         }
         // Przeciąganie okien z układu: tylko nasłuch myszy, bez przechwytywania.
         NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .leftMouseUp, .leftMouseDragged, .flagsChanged]) { [weak self] e in
-            let type = e.type
+            // Miejsce z samego zdarzenia: zanim je obsłużymy, mysz bywa już dalej niż pas przy krawędzi.
+            let type = e.type, at = e.cgEvent?.location
             MainActor.assumeIsolated {
                 if type == .flagsChanged {   // ⌥ wciśnięte przy nieruchomej myszy
                     if let self, self.resizing != nil, let s = self.dragStart { self.resizeStep(s) }
                     return
                 }
-                type == .leftMouseDragged ? self?.dragged() : self?.mouse(down: type == .leftMouseDown)
+                type == .leftMouseDragged ? self?.dragged() : self?.mouse(down: type == .leftMouseDown, at: at)
             }
         }
     }
@@ -628,14 +629,16 @@ final class AppModel: ObservableObject {
     }
 
     /// Puszczenie okna przeciągniętego po ułożeniu: zamiana miejsc z oknem na polu pod kursorem.
-    private func mouse(down: Bool) {
+    private func mouse(down: Bool, at: CGPoint?) {
         let target = zone
         zone = nil
         if target != nil { preview.hide() }
-        guard let p = CGEvent(source: nil)?.location else { dragStart = nil; endResize(); return }
+        guard let p = at ?? CGEvent(source: nil)?.location else { dragStart = nil; endResize(); return }
         if down {
             gripCount += 1
-            dragStart = (p, TileScreen.windows(), gripCount)
+            // `cursor` z tej samej chwili co ramki: przenoszone okno idzie za myszą, więc leży pod nim, a nie pod miejscem kliknięcia.
+            let cursor = CGEvent(source: nil)?.location ?? p
+            dragStart = (p, cursor, TileScreen.windows(), gripCount)
             endResize()   // poprzednie przeciągnięcie czeka jeszcze na koniec: kończymy je, zanim ruszy nowe
             return
         }
@@ -651,8 +654,8 @@ final class AppModel: ObservableObject {
         // Z ⌥ okno zostaje tam, gdzie je puszczono: jedyny sposób, żeby wyjąć je z układu bez zamykania programu.
         guard !NSEvent.modifierFlags.contains(.option) else { return }
         // Chwyt przy krawędzi to zmiana rozmiaru, a nie przenoszenie; krótki ruch to kliknięcie.
-        guard hypot(p.x - start.point.x, p.y - start.point.y) > 30,
-              let w = start.windows.first(where: { $0.frame.contains(start.point) }), w.frame.insetBy(dx: 6, dy: 6).contains(start.point)
+        guard !active, hypot(p.x - start.point.x, p.y - start.point.y) > 30,
+              let w = start.windows.first(where: { $0.frame.contains(start.cursor) }), w.frame.insetBy(dx: 6, dy: 6).contains(start.cursor)
         else { return }
         let screens = snapScreens()
         // Chwila dla programu (i Rectangle) na własne ustawienie okna po puszczeniu.
@@ -849,7 +852,7 @@ final class AppModel: ObservableObject {
         if let n = new, !canSnapByDrag(n.screen) { new = nil }
         if new != nil, zone == nil {
             // Dopiero przy krawędzi sprawdzamy, czy to przenoszenie okna, a nie zaznaczanie tekstu albo zmiana rozmiaru.
-            guard let w = start.windows.first(where: { $0.frame.contains(start.point) }),
+            guard let w = start.windows.first(where: { $0.frame.contains(start.cursor) }),
                   let now = TileScreen.windows().first(where: { $0.id == w.id }),
                   now.frame.origin != w.frame.origin, now.frame.size == w.frame.size else { return }
         }
