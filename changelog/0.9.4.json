@@ -1,0 +1,12 @@
+{
+  "date": "2027-01-01",
+  "pl": [
+    "Aktualizacja w programie kończy się także na Macu, który nie zna jeszcze nowej wersji (dotąd przerywał ją komunikat o podpisie albo notaryzacji)"
+  ],
+  "de": [
+    "Das Update im Programm läuft auch auf einem Mac durch, der die neue Version noch nicht kennt (bisher brach es mit einer Meldung zu Signatur oder Notarisierung ab)"
+  ],
+  "en": [
+    "Updating from within the app now also completes on a Mac that has not seen the new version yet (it used to stop with a message about the signature or notarization)"
+  ]
+}

@@ -56,6 +56,7 @@ A signed and notarized build: [dismena.gmerek.at](https://dismena.gmerek.at)
 - 0.9.0: place a single window with a shortcut, a panel button or by dragging it to an edge; adjustable gap between windows (6 points by default)
 - 0.9.1: the Accessibility permission is the first step after launch
 - 0.9.2: the panel fits again, its left edge was cut off in 0.9.0 and 0.9.1
+- 0.9.4: updating from within the app completes on a Mac that has not seen the new version yet
 - 0.9.3: a monitor left on the second computer can be switched back to the Mac before the permission is granted, if the Mac's input is known; turning off automatic updates also stops background checks
 
 ## Build
