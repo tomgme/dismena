@@ -1,12 +1,12 @@
 {
   "date": "2027-01-01",
   "pl": [
-    "Aktualizacja w programie kończy się także na Macu, który nie zna jeszcze nowej wersji (dotąd przerywał ją komunikat o podpisie albo notaryzacji)"
+    "Program w pobieranym obrazie ma teraz dołączone potwierdzenie notaryzacji Apple. Jego brak mógł przerywać aktualizację w programie komunikatem o podpisie albo notaryzacji"
   ],
   "de": [
-    "Das Update im Programm läuft auch auf einem Mac durch, der die neue Version noch nicht kennt (bisher brach es mit einer Meldung zu Signatur oder Notarisierung ab)"
+    "Dem Programm im heruntergeladenen Image liegt jetzt die Notarisierungsbestätigung von Apple bei. Ihr Fehlen konnte das Update im Programm mit einer Meldung zu Signatur oder Notarisierung abbrechen"
   ],
   "en": [
-    "Updating from within the app now also completes on a Mac that has not seen the new version yet (it used to stop with a message about the signature or notarization)"
+    "The app inside the downloaded image now carries Apple's notarization ticket. Without it, updating from within the app could stop with a message about the signature or notarization"
   ]
 }
